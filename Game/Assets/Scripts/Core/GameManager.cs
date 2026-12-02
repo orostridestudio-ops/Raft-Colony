@@ -53,6 +53,7 @@ namespace Raft
         public float time01;
         public int day = 1;
         public bool docked, docking;
+        [Tooltip("Đã bấm rời đảo: cả đội đang rút về bè, đủ người thì bè tự rời")] public bool leaving;
         public bool gameOver;
         public float speed = 1f;
 
@@ -142,6 +143,7 @@ namespace Raft
             UpdateLight();
             UpdateFlotsam(dt);
             UpdateDocking(dt);
+            UpdateLeaving();
             UpdateRain(dt);
             if (raining) foreach (var b in AllOfKind(BuildKind.Catcher)) b.TickCatcher(dt);
             if (messageTime > 0) messageTime -= Time.unscaledDeltaTime;
@@ -454,17 +456,40 @@ namespace Raft
             why = null;
             if (docking) { why = "The raft is moving"; return false; }
             if (!docked && Phase != DayPhase.Day) { why = "Too dark to dock"; return false; }
-            if (docked)
-                foreach (var c in colonists)
-                    if (c.alive && W.IsIsland(c.Cell)) { why = "Crew still on the island"; return false; }
+            if (leaving) { why = "Waiting for the landing party"; return false; }
             return true;
+        }
+
+        public bool CrewOnIsland()
+        {
+            foreach (var c in colonists)
+                if (c.alive && W.IsIsland(c.Cell)) return true;
+            return false;
         }
 
         public void ToggleDock()
         {
             string why;
             if (!CanToggleDock(out why)) { Toast(why, 2.5f); return; }
-            if (docked) Undock(); else Dock();
+            if (!docked) { Dock(); return; }
+            if (CrewOnIsland())
+            {
+                // gọi cả đội về; người cuối cùng lên bè thì bè tự rời (UpdateLeaving)
+                leaving = true;
+                Toast("Calling the landing party back to the raft...", 3f);
+            }
+            else Undock();
+        }
+
+        void UpdateLeaving()
+        {
+            if (!leaving) return;
+            if (!docked) { leaving = false; return; }
+            bool busyOnIsland = CrewOnIsland();
+            foreach (var c in colonists) if (c.alive && c.TaskOnIsland) busyOnIsland = true;
+            if (busyOnIsland) return;
+            leaving = false;
+            Undock();
         }
 
         void Dock()

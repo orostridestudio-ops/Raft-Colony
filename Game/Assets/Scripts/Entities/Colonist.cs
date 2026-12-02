@@ -56,6 +56,7 @@ namespace Raft
         World W { get { return World.I; } }
         public Vector2Int Cell { get { return World.Cell(transform.position); } }
         public bool Moving { get { return moving || swimming; } }
+        public bool TaskOnIsland { get { return taskOnIsland; } }
         bool InWater { get { return !W.IsRaft(Cell) && !W.IsIsland(Cell); } }
 
         public void Init(ColonistDef d)
@@ -79,7 +80,8 @@ namespace Raft
             bool onIsland = W.IsIsland(Cell);
             if (G.Phase == DayPhase.Night && onIsland) { Die("toxic smoke"); return; }
             // chiều tối: ai đang ở trên đảo hay đang làm việc trên đảo thì bỏ hết, rút về bè
-            if (G.Phase != DayPhase.Day && (onIsland || taskOnIsland) && activity != "Returning to raft")
+            // chiều tối, hoặc đã bấm rời đảo: ai đang ở / đang làm việc trên đảo thì bỏ hết, rút về bè
+            if ((G.Phase != DayPhase.Day || G.leaving) && (onIsland || taskOnIsland) && activity != "Returning to raft")
             {
                 Abort();
                 StartTask(ReturnToRaft(), "Returning to raft", true);
@@ -280,6 +282,8 @@ namespace Raft
         // Không có việc: chọn một hoạt động rảnh cho tự nhiên.
         void IdleTick()
         {
+            // hết việc trên đảo thì về bè (việc rảnh chỉ làm trên bè)
+            if (W.IsIsland(Cell)) { StartTask(ReturnToRaft(), "Returning to raft", true); return; }
             idleTimer -= Time.deltaTime;
             if (idleTimer > 0f || !W.IsRaft(Cell)) return;
             idleTimer = Random.Range(0.3f, 1.2f);
@@ -371,7 +375,7 @@ namespace Raft
 
         bool HasFood() { return G.Count(C.cookedFish) > 0 || G.Count(C.rawFish) > 0; }
 
-        bool CanUseIsland() { return landingParty && G.docked && G.Phase == DayPhase.Day; }
+        bool CanUseIsland() { return landingParty && G.docked && G.Phase == DayPhase.Day && !G.leaving; }
 
         bool TryWork(WorkType w)
         {

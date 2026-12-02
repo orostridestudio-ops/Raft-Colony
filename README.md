@@ -21,7 +21,7 @@ Chữ trong game là tiếng Anh. Bố cục: trên trái là đồng hồ và �
 | Tab ở thanh xây (dưới trái) | Bấm tab (Raft, Rest, Food, Water) để mở bảng công trình của tab đó, bấm lại để đóng · rê chuột / chọn một công trình: thẻ bên cạnh hiện tác dụng, giá (đỏ = chưa đủ đồ), thời gian xây · chuột trái đặt (Raft floor: giữ kéo, phải sát mép bè) |
 | Chuột phải / Esc | Thả công trình đang cầm / về công cụ Select / bỏ chọn · ở công cụ Select: huỷ bản thiết kế dưới chuột |
 | **Work** (L) | Bảng ưu tiên việc cả đội: bấm ô để đổi 3 → 2 → 1 → tắt; cột "Ashore" = thuộc đội lên bờ |
-| Dock / Leave | Cập vào đảo hoang / rời đi (không rời được khi còn người trên đảo) |
+| Dock / Leave | Cập vào đảo hoang / rời đi. Bấm Leave khi còn người trên đảo: cả đội bỏ việc rút về bè, người cuối lên bè thì bè tự rời (nút hiện "Leaving...") |
 | WASD / mũi tên, giữ chuột giữa | Kéo camera |
 | Lăn chuột | Phóng to / thu nhỏ |
 | Space, 1, 2, 3 | Tạm dừng, tốc độ x1 / x2 / x3 |

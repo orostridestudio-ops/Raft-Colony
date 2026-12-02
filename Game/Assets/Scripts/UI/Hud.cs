@@ -207,8 +207,8 @@ namespace Raft
             }
 
             string why;
-            dockButton.interactable = G.CanToggleDock(out why) || G.docked;
-            dockText.text = G.docking ? "..." : G.docked ? "Leave" : "Dock";
+            dockButton.interactable = G.CanToggleDock(out why);
+            dockText.text = G.docking ? "..." : G.leaving ? "Leaving..." : G.docked ? "Leave" : "Dock";
 
             messageText.text = G.messageTime > 0 ? G.message : "";
             messageText.enabled = G.messageTime > 0;
