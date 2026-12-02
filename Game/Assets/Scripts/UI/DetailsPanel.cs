@@ -91,7 +91,7 @@ namespace Raft
         {
             needsGroup.SetActive(false);
             landingButton.gameObject.SetActive(false);
-            portrait.sprite = b.def.sprite;
+            portrait.sprite = b.def.UiIcon;
             title.text = b.def.displayName;
             sb.Length = 0;
             if (!b.built)

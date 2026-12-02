@@ -17,9 +17,14 @@ MonoBehaviour:
     catchers and can drink from it.
   kind: 5
   sprite: {fileID: 21300000, guid: e937e0b82796f6c498193a70b32768a2, type: 3}
+  icon: {fileID: 21300000, guid: 3d0301246f08e2a4a897392d837dc1b6, type: 3}
   cost:
   - item: {fileID: 11400000, guid: 5300c06dfb97a7a488969269ea561fbd, type: 2}
     amount: 6
   - item: {fileID: 11400000, guid: fe5ea1b59471b6944b5e0fca2c13ba02, type: 2}
     amount: 2
   work: 6
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.6, b: 0.3, a: 1}
+  lightIntensity: 1.2
+  lightFlicker: 0

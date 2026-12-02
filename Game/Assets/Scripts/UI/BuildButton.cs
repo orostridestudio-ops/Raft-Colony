@@ -19,7 +19,7 @@ namespace Raft
         public void Setup(BuildDef d)
         {
             def = d;
-            icon.sprite = d.sprite;
+            icon.sprite = d.UiIcon;
             label.text = d.displayName;
             button.onClick.AddListener(() => PlayerControls.I.Select(def));
         }

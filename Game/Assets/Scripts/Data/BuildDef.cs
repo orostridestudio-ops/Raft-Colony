@@ -12,6 +12,8 @@ namespace Raft
         [TextArea(2, 5)] public string description;
         public BuildKind kind;
         public Sprite sprite;
+        [Tooltip("Hình trên thanh xây / bảng thông tin (vuông, căn giữa). Trống thì dùng sprite")] public Sprite icon;
+        public Sprite UiIcon { get { return icon != null ? icon : sprite; } }
         public List<ItemAmount> cost = new List<ItemAmount>();
         [Tooltip("Thời gian xây (giây, người bình thường)")] public float work = 4f;
 

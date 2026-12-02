@@ -13,6 +13,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "Game/Assets/Art/Buildings"
+ICON_OUT = ROOT / "Game/Assets/Art/Icons/Buildings"
+ICON = 40
 T = 32
 # Khung hình công trình 32 rộng x 48 cao: 32 hàng dưới là ô, 16 hàng trên (y âm) cho phần nhô quá ô (mái lều, cọc...)
 # để đồ cao trông có chiều cao. Importer đặt điểm neo ở giữa phần vuông dưới cùng nên vị trí trên ô không đổi.
@@ -264,6 +266,19 @@ def main():
         assert g == GROUND, f"{n} chạm sàn ở hàng {g}, cần {GROUND}"
     for n, im in items.items():
         im.save(OUT / f"{n}.png")
+    # icon cho thanh xây / bảng thông tin: khung vuông 40x40, đồ căn giữa, cùng cỡ pixel với ngoài thế giới
+    ICON_OUT.mkdir(parents=True, exist_ok=True)
+    for n, im in items.items():
+        box = im.getbbox()
+        part = im.crop(box)
+        icon = Image.new("RGBA", (ICON, ICON), (0, 0, 0, 0))
+        icon.alpha_composite(part, ((ICON - part.width) // 2, (ICON - part.height) // 2))
+        icon.save(ICON_OUT / f"{n}.png")
+    # ô sàn bè (vẽ ở art_raft.py) cũng có icon cùng cỡ
+    raft = Image.open(ROOT / "Game/Assets/Art/Tiles/raft_0.png")
+    icon = Image.new("RGBA", (ICON, ICON), (0, 0, 0, 0))
+    icon.alpha_composite(raft, ((ICON - T) // 2, (ICON - T) // 2))
+    icon.save(ICON_OUT / "floor.png")
     # cảnh: dùng ô bè + nước đã vẽ ở art_raft.py
     tiles = ROOT / "Game/Assets/Art/Tiles"
     W_, H_ = 8, 5

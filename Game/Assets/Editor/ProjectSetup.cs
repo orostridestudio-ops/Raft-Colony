@@ -230,10 +230,16 @@ namespace Raft.EditorTools
         {
             string p = Data + "/Buildings/" + file + ".asset";
             var b = Load<BuildDef>(p);
-            if (b != null) return b;
+            var icon = Spr(art.StartsWith("Buildings/") ? "Icons/" + art : "Icons/Buildings/" + file.ToLower());   // Art/Icons/Buildings/<tên>.png
+            if (b != null)
+            {
+                if (b.icon == null && icon != null) { b.icon = icon; EditorUtility.SetDirty(b); }   // asset cũ: chỉ điền thêm
+                return b;
+            }
             b = ScriptableObject.CreateInstance<BuildDef>();
             b.displayName = display;
             b.description = description;
+            b.icon = icon;
             b.kind = kind;
             b.sprite = Spr(art);
             b.work = work;

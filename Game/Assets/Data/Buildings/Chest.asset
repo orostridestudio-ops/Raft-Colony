@@ -17,7 +17,12 @@ MonoBehaviour:
     here; crew take materials and food from it.
   kind: 2
   sprite: {fileID: 21300000, guid: 9744312abec92654c80c7e996c513f70, type: 3}
+  icon: {fileID: 21300000, guid: 11c85c3d5d2a6864a917b6bf0b4c4738, type: 3}
   cost:
   - item: {fileID: 11400000, guid: 5300c06dfb97a7a488969269ea561fbd, type: 2}
     amount: 5
   work: 4
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.6, b: 0.3, a: 1}
+  lightIntensity: 1.2
+  lightFlicker: 0

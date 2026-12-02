@@ -17,9 +17,14 @@ MonoBehaviour:
     in a better mood than on the bare floor.
   kind: 1
   sprite: {fileID: 21300000, guid: 07a96290e2605034e84feb0a08866b95, type: 3}
+  icon: {fileID: 21300000, guid: bdfba442646fbae46a92517cc0fa051f, type: 3}
   cost:
   - item: {fileID: 11400000, guid: 5300c06dfb97a7a488969269ea561fbd, type: 2}
     amount: 3
   - item: {fileID: 11400000, guid: 797b42ab3d358c449a6638c3f3983dea, type: 2}
     amount: 2
   work: 5
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.6, b: 0.3, a: 1}
+  lightIntensity: 1.2
+  lightFlicker: 0

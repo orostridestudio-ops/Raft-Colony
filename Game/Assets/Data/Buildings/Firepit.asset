@@ -17,6 +17,7 @@ MonoBehaviour:
     and lifts mood.
   kind: 3
   sprite: {fileID: 21300000, guid: 0bed139d138e1084b80171d39e6286a1, type: 3}
+  icon: {fileID: 21300000, guid: 43d920d6378e7534dbcf81073b22e860, type: 3}
   cost:
   - item: {fileID: 11400000, guid: 8fff5009ebedc294ba9ca8e39c752f1d, type: 2}
     amount: 4
