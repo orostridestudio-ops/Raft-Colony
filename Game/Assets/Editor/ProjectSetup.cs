@@ -848,6 +848,7 @@ namespace Raft.EditorTools
             var gridGo = new GameObject("Grid");
             gridGo.AddComponent<Grid>();
             var world = gridGo.AddComponent<World>();
+            world.spriteMaterial = litMat;
             gridGo.AddComponent<PathService>();      // tìm đường Jobs + Burst cho cả đoàn
             world.waterMap = MakeTilemap(gridGo.transform, "Water", -100);
             world.raftMap = MakeTilemap(gridGo.transform, "Raft", -60);

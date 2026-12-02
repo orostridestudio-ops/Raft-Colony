@@ -29,8 +29,8 @@ namespace Raft
                 new GradientColorKey(new Color(1f, 0.98f, 0.92f), 0.45f),
                 new GradientColorKey(new Color(1f, 0.82f, 0.64f), 0.53f),  // hoàng hôn cam nhạt
                 new GradientColorKey(new Color(0.7f, 0.62f, 0.9f), 0.6f),  // chạng vạng tím
-                new GradientColorKey(new Color(0.45f, 0.56f, 1f), 0.66f),  // đêm xanh
-                new GradientColorKey(new Color(0.45f, 0.56f, 1f), 0.91f),
+                new GradientColorKey(new Color(0.62f, 0.72f, 1f), 0.66f),  // đêm: ánh trăng xanh nhạt
+                new GradientColorKey(new Color(0.62f, 0.72f, 1f), 0.91f),
                 new GradientColorKey(new Color(1f, 0.78f, 0.74f), 0.97f),  // rạng đông hồng
             }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
             return g;
@@ -40,8 +40,8 @@ namespace Raft
         {
             return new AnimationCurve(
                 new Keyframe(0f, 0.75f), new Keyframe(0.12f, 1f), new Keyframe(0.45f, 1f),
-                new Keyframe(0.53f, 0.78f), new Keyframe(0.6f, 0.45f), new Keyframe(0.66f, 0.32f),
-                new Keyframe(0.91f, 0.32f), new Keyframe(0.97f, 0.55f), new Keyframe(1f, 0.75f));
+                new Keyframe(0.53f, 0.8f), new Keyframe(0.6f, 0.6f), new Keyframe(0.66f, 0.5f),
+                new Keyframe(0.91f, 0.5f), new Keyframe(0.97f, 0.65f), new Keyframe(1f, 0.78f));
         }
 
         [Header("Nhu cầu (GDD 6.1) — mỗi giây")]

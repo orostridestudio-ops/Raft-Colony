@@ -118,6 +118,9 @@ namespace Raft
             if (!IsRaft(c + Vector2Int.right)) list.Add(Deco(raftCapR, c, transform, -58));
         }
 
+        [Tooltip("Vật liệu cho hình tạo lúc chạy (mép bè, mép đảo): Sprite-Lit-Default để chịu ánh sáng 2D")]
+        public Material spriteMaterial;
+
         public static GameObject Deco(Sprite s, Vector2Int c, Transform parent, int order)
         {
             var go = new GameObject("Deco");
@@ -126,6 +129,7 @@ namespace Raft
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = s;
             sr.sortingOrder = order;
+            if (I != null && I.spriteMaterial != null) sr.sharedMaterial = I.spriteMaterial;   // bản build không tự gán vật liệu có ánh sáng
             return go;
         }
 
