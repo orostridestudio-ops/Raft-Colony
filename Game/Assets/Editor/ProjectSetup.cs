@@ -937,6 +937,8 @@ namespace Raft.EditorTools
             var markerGo = new GameObject("SelectMarker");
             var msr = markerGo.AddComponent<SpriteRenderer>();
             msr.sprite = Spr("Fx/select");
+            ctrl.markerSmall = Spr("Fx/select");
+            ctrl.markerBig = Spr("Fx/select_big");
             Unlit(msr);
             msr.sortingOrder = Layers.Mark + 1;
             msr.enabled = false;

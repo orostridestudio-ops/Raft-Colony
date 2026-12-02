@@ -21,6 +21,8 @@ namespace Raft
         public SpriteRenderer cursor;
         [Tooltip("Khung kéo chọn (sprite 1px, phóng theo kích thước)")] public SpriteRenderer box;
         [Tooltip("Dấu ngoặc quanh thứ đang chọn")] public SpriteRenderer marker;
+        [Tooltip("Dấu cho người (16px) và cho công trình (32px), cùng nét, hiện 1:1 không phóng to")]
+        public Sprite markerSmall, markerBig;
         public Color markColor = new Color(1f, 0.85f, 0.25f, 0.25f);
         public Color cancelColor = new Color(1f, 0.35f, 0.3f, 0.25f);
 
@@ -204,13 +206,13 @@ namespace Raft
             {
                 marker.enabled = true;
                 marker.transform.position = selColonist.transform.position + new Vector3(0f, 0.19f, 0f);   // giữa thân
-                marker.transform.localScale = Vector3.one;
+                if (markerSmall != null) marker.sprite = markerSmall;
             }
             else if (selBuilding != null)
             {
                 marker.enabled = true;
                 marker.transform.position = World.Pos(selBuilding.cell);
-                marker.transform.localScale = Vector3.one * 2f;
+                if (markerBig != null) marker.sprite = markerBig;
             }
             else marker.enabled = false;
         }
