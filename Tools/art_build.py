@@ -91,7 +91,7 @@ def tent():
             elif d <= half + 1.2 and y > 19:
                 c.set(x, y, C["can1"])
     c.set(15, top - 9, C["w1"]); c.set(16, top - 9, C["w1"])       # đầu cọc
-    for (px, py) in ((2, 27), (29, 27)):                            # cọc chằng 2 góc
+    for (px, py) in ((2, 26), (29, 26)):                            # cọc chằng 2 góc
         c.set(px, py, C["w2"]); c.set(px, py + 1, C["w0"])
     return c.image()
 
@@ -218,9 +218,39 @@ def tank():
     return c.image()
 
 
+# Đường sàn chung: mọi công trình chạm sàn ở hàng pixel 27 của ô (viền tối ở hàng 28),
+# để các món đặt cùng một hàng ô trông ngang nhau. SHIFT dời hình đã vẽ cho đúng đường sàn.
+GROUND = 27
+SHIFT = {"tent": 0, "chest": 3, "firepit": 2, "catcher": 2, "tank": -1}
+
+
+def on_ground(name, img):
+    dy = SHIFT.get(name, 0)
+    if dy == 0:
+        return img
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    out.alpha_composite(img, (0, dy)) if dy > 0 else out.alpha_composite(img.crop((0, -dy, T, T)), (0, 0))
+    return out
+
+
+def ground_row(img):
+    """Hàng thấp nhất của thân công trình (bỏ viền tối và cọc chằng lều)."""
+    px = img.load()
+    for y in range(T - 1, -1, -1):
+        row = [px[x, y] for x in range(T)]
+        body = [p for p in row if p[3] > 0 and p[:3] != K]
+        if len(body) >= 2:
+            return y
+    return -1
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     items = {"tent": tent(), "chest": chest(), "firepit": firepit(), "catcher": catcher(), "tank": tank()}
+    items = {n: on_ground(n, im) for n, im in items.items()}
+    for n, im in items.items():
+        g = ground_row(im)
+        assert g == GROUND, f"{n} chạm sàn ở hàng {g}, cần {GROUND}"
     for n, im in items.items():
         im.save(OUT / f"{n}.png")
     # cảnh: dùng ô bè + nước đã vẽ ở art_raft.py
