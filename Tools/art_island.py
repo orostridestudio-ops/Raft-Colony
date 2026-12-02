@@ -153,7 +153,7 @@ def palm():
             if abs(x - 15.5) < (6.5 if y == GROUND else 4.5):
                 c.set(x, y, rgb("2c4a28"), 110)
     # thân: từ gốc (hàng 24) cong nhẹ sang phải lên ngọn (hàng -6), rộng 3px ở gốc, 2px lên trên, đốt mỗi 3px
-    top = -6
+    top = -3                                       # ngọn: thấp đủ để tàu lá cao nhất vẫn nằm trong khung 48
     for y in range(GROUND, top - 1, -1):
         t = (GROUND - y) / (GROUND - top)
         x = round(13.5 + 4 * t * t)
@@ -227,6 +227,8 @@ def main():
     for n, im in tiles.items():
         im.save(OUT / "Tiles" / f"{n}.png")
     objs = {"palm": palm(), "rock": rock()}
+    for n, im in objs.items():                       # tán lá / đỉnh không được chạm mép trên khung (bị cắt)
+        assert im.getbbox()[1] > 0, f"{n} chạm mép trên khung, sẽ bị cắt đỉnh"
     for n, im in objs.items():
         im.save(OUT / "Buildings" / f"{n}.png")
 

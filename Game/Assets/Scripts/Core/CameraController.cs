@@ -13,7 +13,7 @@ namespace Raft
 
         PixelPerfectCamera ppc;
         Camera cam;
-        Vector3 dragOrigin;
+        Vector3 dragMouse, dragCam;
 
         void Start()
         {
@@ -28,11 +28,18 @@ namespace Raft
             var move = new Vector3(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"), 0);
             transform.position += move * panSpeed * dt * (zoomWidths[zoomIndex] / 480f);
 
-            if (Input.GetMouseButtonDown(2)) dragOrigin = cam.ScreenToWorldPoint(Input.mousePosition);
+            // Kéo bằng chuột giữa: tính theo khoảng chuột đã di trên màn hình kể từ lúc bấm (không dùng điểm thế giới
+            // dưới chuột, vì Pixel Perfect Camera làm tròn vị trí camera mỗi khung hình -> điểm đó lệch qua lại, camera giật).
+            if (Input.GetMouseButtonDown(2))
+            {
+                dragMouse = Input.mousePosition;
+                dragCam = transform.position;
+            }
             if (Input.GetMouseButton(2))
             {
-                var now = cam.ScreenToWorldPoint(Input.mousePosition);
-                transform.position += dragOrigin - now;
+                float unitsPerPixel = 2f * cam.orthographicSize / Mathf.Max(1, cam.pixelHeight);
+                var d = (Input.mousePosition - dragMouse) * unitsPerPixel;
+                transform.position = new Vector3(dragCam.x - d.x, dragCam.y - d.y, dragCam.z);
             }
 
             float wheel = Input.mouseScrollDelta.y;
