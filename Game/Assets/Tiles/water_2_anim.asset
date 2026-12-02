@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13b75c95f34a00d4e8c04f76b73312e6, type: 3}
+  m_Name: water_2_anim
+  m_EditorClassIdentifier: Unity.2D.Tilemap.Extras::UnityEngine.Tilemaps.AnimatedTile
+  m_AnimatedSprites:
+  - {fileID: 21300000, guid: 8ad7c0ea8bcbaa644b90016af552f7c5, type: 3}
+  - {fileID: 21300000, guid: 799132027e0bf624ab59a7ee92d2fc54, type: 3}
+  - {fileID: 21300000, guid: 3cfb8d960e4a4ee43a83e89b4bf26df7, type: 3}
+  - {fileID: 21300000, guid: 274e5db21e466564abe1040190fbd9b1, type: 3}
+  - {fileID: 21300000, guid: 6ba4696403a594e4f91f2f061e9e739f, type: 3}
+  - {fileID: 21300000, guid: b6464e65202e14d4997fa604c4942ac9, type: 3}
+  - {fileID: 21300000, guid: 92ba88e9a78cc0b4d922515cf2997f09, type: 3}
+  - {fileID: 21300000, guid: 74da2e16ac34c7945aee2ab0afbc9c5c, type: 3}
+  m_MinSpeed: 3
+  m_MaxSpeed: 4.5
+  m_AnimationStartTime: 0
+  m_AnimationStartFrame: 0
+  m_TileColliderType: 0
+  m_TileAnimationFlags: 0

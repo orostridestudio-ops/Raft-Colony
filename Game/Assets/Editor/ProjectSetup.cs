@@ -64,7 +64,7 @@ namespace Raft.EditorTools
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             // ---------------- tile
-            var waterT = new[] { TileAsset("water_0", "Tiles/water_0"), TileAsset("water_1", "Tiles/water_1"), TileAsset("water_2", "Tiles/water_2") };
+            var waterT = new[] { WaterTile(0), WaterTile(1), WaterTile(2) };     // nước động (AnimatedTile)
             var raftT = new[] { TileAsset("raft_0", "Tiles/raft_0"), TileAsset("raft_1", "Tiles/raft_1") };
             var sandT = new[] { TileAsset("sand_0", "Tiles/sand_0"), TileAsset("sand_1", "Tiles/sand_1") };
             var grassT = new[] { TileAsset("grass_0", "Tiles/grass_0"), TileAsset("grass_1", "Tiles/grass_1") };
@@ -209,6 +209,25 @@ namespace Raft.EditorTools
             t = ScriptableObject.CreateInstance<Tile>();
             t.sprite = Spr(art);
             t.colliderType = Tile.ColliderType.None;
+            AssetDatabase.CreateAsset(t, p);
+            return t;
+        }
+
+        // Ô nước động: 8 khung hình (Art/Tiles/water_<v>_<f>.png, vẽ ở art_raft.py), mỗi ô chạy tốc độ hơi khác nhau
+        // nên mặt biển không nhấp nháy đồng loạt.
+        const int WaterFrames = 8;
+        static TileBase WaterTile(int v)
+        {
+            string p = Tiles + "/water_" + v + "_anim.asset";
+            var t = Load<AnimatedTile>(p);
+            if (t != null) return t;
+            t = ScriptableObject.CreateInstance<AnimatedTile>();
+            t.m_AnimatedSprites = new Sprite[WaterFrames];
+            for (int f = 0; f < WaterFrames; f++) t.m_AnimatedSprites[f] = Spr("Tiles/water_" + v + "_" + f);
+            t.m_MinSpeed = 3f;
+            t.m_MaxSpeed = 4.5f;
+            t.m_AnimationStartTime = 0f;
+            t.m_TileColliderType = Tile.ColliderType.None;
             AssetDatabase.CreateAsset(t, p);
             return t;
         }
@@ -364,8 +383,9 @@ namespace Raft.EditorTools
             {
                 var g = new GameObject("Flotsam");
                 var f = g.AddComponent<Flotsam>();
-                MakeSR(g.transform, "Ripple", Spr("Fx/ripple"), Layers.Flotsam - 1, Vector3.zero);
-                f.icon = MakeSR(g.transform, "Icon", Spr("Items/wood"), Layers.Flotsam, Vector3.zero);
+                // đồ trôi cần nhìn rõ để đánh dấu: không theo ánh sáng 2D, Flotsam tự tối đi một chút lúc đêm
+                f.ripple = Unlit(MakeSR(g.transform, "Ripple", Spr("Fx/ripple"), Layers.Flotsam - 1, Vector3.zero));
+                f.icon = Unlit(MakeSR(g.transform, "Icon", Spr("Items/wood"), Layers.Flotsam, Vector3.zero));
                 f.markIcon = Unlit(MakeSR(g.transform, "Mark", Spr("Fx/mark"), Layers.Flotsam + 1, new Vector3(0.08f, 0.32f, 0)));
                 return g;
             });
@@ -812,7 +832,7 @@ namespace Raft.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             // tạo scene mới làm Unity giải phóng asset đang giữ -> nạp lại theo đường dẫn
             cfg = Load<GameConfig>(Data + "/GameConfig.asset");
-            waterT = new[] { Load<TileBase>(Tiles + "/water_0.asset"), Load<TileBase>(Tiles + "/water_1.asset"), Load<TileBase>(Tiles + "/water_2.asset") };
+            waterT = new[] { Load<TileBase>(Tiles + "/water_0_anim.asset"), Load<TileBase>(Tiles + "/water_1_anim.asset"), Load<TileBase>(Tiles + "/water_2_anim.asset") };
             raftT = new[] { Load<TileBase>(Tiles + "/raft_0.asset"), Load<TileBase>(Tiles + "/raft_1.asset") };
             sandT = new[] { Load<TileBase>(Tiles + "/sand_0.asset"), Load<TileBase>(Tiles + "/sand_1.asset") };
             grassT = new[] { Load<TileBase>(Tiles + "/grass_0.asset"), Load<TileBase>(Tiles + "/grass_1.asset") };

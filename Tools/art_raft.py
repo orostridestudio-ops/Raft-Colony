@@ -51,19 +51,29 @@ class Cv:
 LOG_ROWS = [4, 3, 3, 2, 2, 2, 1]
 
 
-def water(v=0):
+WATER_FRAMES = 8
+
+
+def water(v=0, f=0):
+    """Ô nước kiểu v, khung hình f (0..WATER_FRAMES-1): vệt sóng đung đưa ±2px lệch nhịp nhau, bọt lấp lánh.
+    Khung cuối nối liền khung đầu nên chạy lặp không khựng."""
+    import math
     c = Cv()
     for y in range(T):
         for x in range(T):
             c.set(x, y, W["base"])
+    ph = f / WATER_FRAMES
     for i in range(5):
         x0, y0 = H(i, 1, v) % T, H(i, 2, v) % T
         L = 3 + H(i, 3, v) % 2
+        dx = round(2 * math.sin(2 * math.pi * (ph + (H(i, 6, v) % 100) / 100)))
         for k in range(L):
-            c.set((x0 + k) % T, y0, W["light"])
-            c.set((x0 + k) % T, (y0 + 1) % T, W["dark"])
+            c.set((x0 + dx + k) % T, y0, W["light"])
+            c.set((x0 + dx + k) % T, (y0 + 1) % T, W["dark"])
     for i in range(3):
-        c.set(H(i, 4, v) % T, H(i, 5, v) % T, W["foam"])
+        on = (f + H(i, 7, v)) % WATER_FRAMES < 5            # mỗi chấm bọt tắt 3/8 thời gian, lệch nhịp
+        if on:
+            c.set(H(i, 4, v) % T, H(i, 5, v) % T, W["foam"])
     return c.img
 
 
@@ -127,6 +137,9 @@ def raft_front():
 def main():
     (OUT / "Tiles").mkdir(parents=True, exist_ok=True)
     tiles = {f"water_{v}": water(v) for v in range(3)}
+    for v in range(3):                                       # các khung hình cho AnimatedTile
+        for f in range(WATER_FRAMES):
+            tiles[f"water_{v}_{f}"] = water(v, f)
     tiles.update({f"raft_{v}": raft_base(v) for v in range(2)})
     tiles["raft_capL"] = raft_cap(True)
     tiles["raft_capR"] = raft_cap(False)
