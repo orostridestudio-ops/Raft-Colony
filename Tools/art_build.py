@@ -4,7 +4,7 @@ Chạy: python Tools/art_build.py  -> Game/Assets/Art/Buildings/*.png + Art/prev
   tent    : lều vải chữ A (2 mái + mặt trước tam giác có cửa tối, cọc chằng)
   chest   : rương gỗ (nắp, mặt trước, đai sắt, khoá)
   firepit : bếp lửa trên vòng đá, củi, lửa, que xiên cá
-  catcher : bạt căng trên 2 cọc hứng nước mưa xuống thùng gỗ
+  catcher : bạt vuông căng 4 cọc, võng giữa đọng nước mưa, thùng gỗ dưới tâm bạt
   tank    : bể gỗ to, miệng mở thấy mặt nước, 3 đai sắt, gáo múc treo bên hông
 """
 from pathlib import Path
@@ -151,31 +151,45 @@ def firepit():
 
 def catcher():
     c = Cv()
-    # thùng gỗ
-    c.rect(11, 17, 20, 18, C["wat1"])                 # mặt nước trong thùng (mặt trên)
-    c.rect(12, 17, 19, 17, C["wat0"])
-    c.rect(10, 16, 21, 16, C["w2"]); c.rect(10, 19, 21, 19, C["w2"])
-    c.set(10, 17, C["w2"]); c.set(10, 18, C["w2"]); c.set(21, 17, C["w1"]); c.set(21, 18, C["w1"])
-    c.rect(10, 20, 21, 28, C["w2"])                   # thân thùng (mặt trước)
-    for x in (12, 15, 18):
-        c.rect(x, 20, x, 28, C["w1"])
-    c.rect(10, 22, 21, 22, C["fe1"]); c.rect(10, 26, 21, 26, C["fe1"])
-    c.rect(21, 20, 21, 28, C["w0"])
-    # 2 cọc + bạt hình phễu
+    # thùng gỗ dưới tâm bạt: chân thùng nằm giữa chân cọc sau (~y15) và chân cọc trước (y25) -> đáy ở y21
+    c.rect(11, 15, 20, 21, C["w2"])
+    for x in (13, 16, 19):
+        c.rect(x, 15, x, 21, C["w1"])
+    c.rect(11, 19, 20, 19, C["fe1"])
+    c.rect(20, 15, 20, 21, C["w0"])
+    c.rect(11, 21, 20, 21, C["w1"])
+    # 2 cọc sau: ló lên trên mép sau của bạt
     for px in (4, 27):
-        c.rect(px, 3, px, 21, C["w1"])
-    for y in range(4, 15):
-        k = (y - 4) / 10
-        x0 = round(5 + k * 7); x1 = round(26 - k * 7)
+        c.rect(px, 1, px, 5, C["w1"])
+    # bạt: mặt trên nhìn chéo, võng vào giữa (càng vào trong càng sẫm), vũng nước ở giữa
+    x0, x1, y0, y1 = 4, 27, 4, 14
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            col = C["can2"] if x < 16 else C["can1"]
-            if y == 4:
-                col = C["can1"]
-            if (y - 4) % 4 == 3:
+            dx, dy = (x - cx) / ((x1 - x0) / 2), (y - cy) / ((y1 - y0) / 2)
+            d = max(abs(dx), abs(dy))
+            col = C["can2"] if d > 0.75 else C["can1"] if d > 0.45 else C["can0"]
+            # đường may chéo từ góc vào giữa (nếp bạt võng)
+            if abs(abs(dx) - abs(dy)) < 0.09 and d > 0.3:
                 col = C["seam"]
             c.set(x, y, col)
-    for y in range(15, 17):
-        c.set(15, y, C["wat1"]); c.set(16, y, C["wat0"])   # nước nhỏ xuống thùng
+    # vũng nước giữa bạt
+    for y in range(int(cy) - 2, int(cy) + 3):
+        for x in range(int(cx) - 5, int(cx) + 6):
+            ex, ey = (x + 0.5 - cx) / 5.2, (y + 0.5 - cy) / 2.4
+            if ex * ex + ey * ey <= 1:
+                c.set(x, y, C["wat1"] if ey < 0 else C["wat0"])
+    c.set(int(cx) - 2, int(cy) - 1, C["can2"]); c.set(int(cx) - 1, int(cy) - 1, C["can2"])   # lấp lánh
+    # mép trước bạt rủ xuống một chút giữa các cọc
+    for x in range(x0 + 1, x1):
+        c.set(x, y1 + 1, C["can0"])
+    # 2 cọc trước: từ mép trước bạt xuống sàn
+    for px in (4, 27):
+        c.rect(px, 12, px, 25, C["w1"])
+        c.set(px, 25, C["w0"])
+    # nút buộc 4 góc
+    for (x, y) in ((4, 4), (27, 4), (4, 14), (27, 14)):
+        c.set(x, y, C["w3"])
     return c.image()
 
 
