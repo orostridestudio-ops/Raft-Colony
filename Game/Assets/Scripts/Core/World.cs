@@ -93,11 +93,17 @@ namespace Raft
             return false;
         }
 
+        [Tooltip("Ô bè xen kẽ kiểu bàn cờ: ô có (x + y) lẻ nhân với màu này để dễ nhìn từng ô")]
+        public Color raftCheckerShade = new Color(0.88f, 0.88f, 0.88f, 1f);
+
         public void AddRaftCell(Vector2Int c)
         {
             version++;
             raftCells.Add(c);
-            raftMap.SetTile(new Vector3Int(c.x, c.y, 0), Pick(raftTiles, c));
+            var pos = new Vector3Int(c.x, c.y, 0);
+            raftMap.SetTile(pos, Pick(raftTiles, c));
+            raftMap.SetTileFlags(pos, TileFlags.None);                     // cho phép nhuộm màu từng ô
+            raftMap.SetColor(pos, ((c.x + c.y) & 1) == 0 ? Color.white : raftCheckerShade);
             RefreshRaftDeco(c);
             foreach (var d in Dirs) RefreshRaftDeco(c + d);
         }
