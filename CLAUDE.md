@@ -21,6 +21,11 @@
 - Làm theo kiểu Unity chuẩn: prefab, scene, ScriptableObject, sửa được trong Editor; không dựng mọi thứ bằng code.
 - Chạy game/bot bằng `-batchmode` (không `-nographics`) để không bật cửa sổ khi người dùng đang làm việc.
 
+## Git
+- Repo: https://github.com/orostridestudio-ops/Raft-Colony, làm thẳng trên nhánh `main` (không tách nhánh).
+- **Sửa xong việc nào thì commit và push luôn**, không cần hỏi. Commit message bằng tiếng Việt.
+- Không đưa lên: `Game/Library`, `Temp`, `Logs`, `Build/` (đã có trong `.gitignore`). Xoá các script thử tạm (`TmpPlaytest.cs`) trước khi commit.
+
 ## Ngôn ngữ
 - Trao đổi với người dùng bằng **tiếng Việt**.
 - Chữ hiện trong game (UI, tên đồ, công trình, thông báo) viết bằng **tiếng Anh**; tài liệu và chú thích code vẫn tiếng Việt.
