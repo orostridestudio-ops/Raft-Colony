@@ -373,9 +373,9 @@ namespace Raft.EditorTools
                 var g = new GameObject("Colonist");
                 var c = g.AddComponent<Colonist>();
                 c.body = MakeSR(g.transform, "Body", Spr("Units/crew_a_idle"), 1000, Vector3.zero);
-                c.carryIcon = MakeSR(g.transform, "Carry", Spr("Items/wood"), 1001, new Vector3(0, 0.36f, 0));
+                c.carryIcon = MakeSR(g.transform, "Carry", Spr("Items/carry_wood"), 1001, new Vector3(0, 0.44f, 0));
                 c.carryIcon.transform.localScale = Vector3.one * 0.6f;
-                c.bubble = MakeSR(g.transform, "Bubble", Spr("Fx/talk"), 1002, new Vector3(0.12f, 0.42f, 0));
+                c.bubble = MakeSR(g.transform, "Bubble", Spr("Fx/talk"), 1002, new Vector3(0.12f, 0.61f, 0));   // người neo ở chân
                 c.bubble.enabled = false;
                 Unlit(c.bubble);
                 return g;

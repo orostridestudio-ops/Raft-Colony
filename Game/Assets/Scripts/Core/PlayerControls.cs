@@ -110,7 +110,7 @@ namespace Raft
             {
                 if (c == null || !c.alive || !c.body.enabled) continue;
                 var d = wp - c.transform.position;
-                if (Mathf.Abs(d.x) < 0.17f && d.y > -0.25f && d.y < 0.22f) under.Add(c);
+                if (Mathf.Abs(d.x) < 0.17f && d.y > -0.06f && d.y < 0.4f) under.Add(c);   // người neo ở chân: thân từ chân lên đầu
             }
             var b = World.I.BuildingAt(cell);
             if (b == null) World.I.floorBlueprints.TryGetValue(cell, out b);
@@ -203,13 +203,13 @@ namespace Raft
             if (selColonist != null)
             {
                 marker.enabled = true;
-                marker.transform.position = selColonist.transform.position;
+                marker.transform.position = selColonist.transform.position + new Vector3(0f, 0.19f, 0f);   // giữa thân
                 marker.transform.localScale = Vector3.one;
             }
             else if (selBuilding != null)
             {
                 marker.enabled = true;
-                marker.transform.position = selBuilding.transform.position;
+                marker.transform.position = World.Pos(selBuilding.cell);
                 marker.transform.localScale = Vector3.one * 2f;
             }
             else marker.enabled = false;
@@ -220,7 +220,7 @@ namespace Raft
             if (selected == null || overUi) { cursor.enabled = false; return; }
             cursor.enabled = true;
             cursor.sprite = selected.sprite;
-            cursor.transform.position = World.Pos(cell);
+            cursor.transform.position = selected.kind == BuildKind.Floor ? World.Pos(cell) : World.Ground(cell);
             bool ok = selected.kind == BuildKind.Floor ? World.I.CanPlaceFloor(cell) : World.I.CanPlaceBuilding(cell);
             cursor.color = ok ? new Color(0.6f, 1f, 0.6f, 0.7f) : new Color(1f, 0.4f, 0.4f, 0.6f);
         }

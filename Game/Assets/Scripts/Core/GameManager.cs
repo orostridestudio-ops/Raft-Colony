@@ -87,7 +87,7 @@ namespace Raft
             MakeRain();
             for (int i = 0; i < config.colonists.Count; i++)
             {
-                var c = Instantiate(colonistPrefab, World.Pos(new Vector2Int(1 + i, size.y / 2)), Quaternion.identity);
+                var c = Instantiate(colonistPrefab, World.Ground(new Vector2Int(1 + i, size.y / 2)), Quaternion.identity);
                 c.Init(config.colonists[i]);
                 colonists.Add(c);
             }
@@ -329,7 +329,8 @@ namespace Raft
 
         public Building SpawnBuilding(BuildDef def, Vector2Int cell, bool built)
         {
-            var b = Instantiate(buildingPrefab, World.Pos(cell), Quaternion.identity);
+            // sàn bè là ô nền (neo giữa); công trình neo ở đáy -> đặt vào đường sàn của ô
+            var b = Instantiate(buildingPrefab, def.kind == BuildKind.Floor ? World.Pos(cell) : World.Ground(cell), Quaternion.identity);
             b.Init(def, cell, built);
             if (def.kind == BuildKind.Floor)
             {
@@ -388,7 +389,7 @@ namespace Raft
             if (item == null || count <= 0) return null;
             foreach (var p in piles)
                 if (p.cell == cell && p.item == item && p.reservedBy == null) { p.Add(count); return p; }
-            var np = Instantiate(pilePrefab, World.Pos(cell), Quaternion.identity);
+            var np = Instantiate(pilePrefab, World.Ground(cell) + new Vector3(0f, 0.14f, 0f), Quaternion.identity);   // đáy đống đồ chạm đường sàn
             np.Init(item, count, cell);
             piles.Add(np);
             jobs.Post(WorkType.Haul, np);
@@ -507,7 +508,7 @@ namespace Raft
                 if (ch == 'T' || ch == 'R')
                 {
                     var prefab = ch == 'T' ? treePrefab : rockPrefab;
-                    var n = Instantiate(prefab, World.Pos(cell), Quaternion.identity, islandRoot);
+                    var n = Instantiate(prefab, World.Ground(cell), Quaternion.identity, islandRoot);
                     n.Init(cell, ch == 'T' ? NodeKind.Tree : NodeKind.Rock);
                     nodes.Add(n);
                 }
@@ -597,7 +598,7 @@ namespace Raft
 
         public void OnColonistDied(Colonist dead, string reason)
         {
-            Instantiate(gravePrefab, dead.transform.position, Quaternion.identity);
+            Instantiate(gravePrefab, dead.transform.position + new Vector3(0f, 0.125f, 0f), Quaternion.identity);   // chân người -> đáy mộ
             Toast(dead.def.displayName + " died (" + reason + ").", 6f);
             foreach (var c in colonists) if (c.alive) c.mood = Mathf.Max(0, c.mood - config.deathMoodHit);
             bool any = false;

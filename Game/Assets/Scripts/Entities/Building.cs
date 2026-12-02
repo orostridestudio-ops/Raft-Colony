@@ -38,7 +38,7 @@ namespace Raft
             {
                 var g = new GameObject("Light");
                 g.transform.SetParent(transform, false);
-                g.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+                g.transform.localPosition = new Vector3(0f, 0.1f - World.GroundY, 0f);   // công trình neo ở đáy: đèn đặt quanh giữa ô
                 lamp = g.AddComponent<Light2D>();
                 lamp.lightType = Light2D.LightType.Point;
                 lamp.color = def.lightColor;

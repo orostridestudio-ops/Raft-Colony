@@ -76,6 +76,11 @@ namespace Raft
         public static Vector2Int Cell(Vector3 world) { return new Vector2Int(Mathf.RoundToInt(world.x), Mathf.RoundToInt(world.y)); }
         public static Vector3 Pos(Vector2Int c) { return new Vector3(c.x, c.y, 0); }
 
+        // Đường sàn của ô (mép dưới hàng pixel 24 trong ô 32, tức 9px dưới tâm ô). Mọi thứ neo ở đáy:
+        // người đặt chân, công trình / cây / đá đặt đáy vào điểm này, nên đứng cùng ô là chân ngang đáy đồ.
+        public const float GroundY = -9f / 32f;
+        public static Vector3 Ground(Vector2Int c) { return new Vector3(c.x, c.y + GroundY, 0); }
+
         public bool IsRaft(Vector2Int c) { return raftCells.Contains(c); }
         public bool IsIsland(Vector2Int c) { return islandCells.Contains(c); }
         public bool IsWater(Vector2Int c) { return !IsRaft(c) && !IsIsland(c); }

@@ -540,7 +540,7 @@ namespace Raft
             foreach (var c in path)
             {
                 if (!W.Walkable(c, true)) { moving = false; yield break; }
-                var dest = World.Pos(c);
+                var dest = World.Ground(c);
                 while ((transform.position - dest).sqrMagnitude > 0.0004f)
                 {
                     transform.position = Vector3.MoveTowards(transform.position, dest, C.moveSpeed * Time.deltaTime);
@@ -606,7 +606,7 @@ namespace Raft
             var e = W.NearestEdge(transform.position);
             if (e == null) yield break;
             swimming = true;
-            var dest = World.Pos(e.Value);
+            var dest = World.Ground(e.Value);
             while ((transform.position - dest).sqrMagnitude > 0.0004f)
             {
                 transform.position = Vector3.MoveTowards(transform.position, dest, C.swimSpeed * Time.deltaTime);
@@ -670,7 +670,7 @@ namespace Raft
             moving = true;
             foreach (var c in path)
             {
-                var dest = World.Pos(c);
+                var dest = World.Ground(c);
                 while ((transform.position - dest).sqrMagnitude > 0.0004f)
                 {
                     transform.position = Vector3.MoveTowards(transform.position, dest, C.moveSpeed * 1.2f * Time.deltaTime);
@@ -878,6 +878,18 @@ namespace Raft
         {
             yield return MoveTo(n.cell);
             if (!lastMoveOk || n == null) yield break;
+            // đứng sang bên cạnh gốc cây / tảng đá (phía có ô đi được), quay mặt vào
+            float side = W.Walkable(n.cell + Vector2Int.left, true) ? -1f : 1f;
+            var spot = World.Ground(n.cell) + new Vector3(side * 0.36f, 0f, 0f);
+            moving = true;
+            while ((transform.position - spot).sqrMagnitude > 0.0004f)
+            {
+                transform.position = Vector3.MoveTowards(transform.position, spot, C.moveSpeed * Time.deltaTime);
+                yield return null;
+            }
+            moving = false;
+            if (n == null) yield break;
+            body.flipX = side > 0f;
             working = true;
             float need = n.kind == NodeKind.Tree ? C.chopTime : C.mineTime;
             while (n != null && n.progress < need)
@@ -975,13 +987,15 @@ namespace Raft
             else if (working) s = ((int)(animT * 3f) % 2 == 0) ? def.work : def.idle;
             body.sprite = s;
             body.enabled = !sleepingInTent;                 // ngủ trong lều thì không thấy người
-            body.transform.localRotation = Quaternion.Euler(0, 0, sleeping && !sleepingInTent ? 90f : 0f);
+            bool lying = sleeping && !sleepingInTent;
+            body.transform.localRotation = Quaternion.Euler(0, 0, lying ? 90f : 0f);
+            body.transform.localPosition = lying ? new Vector3(0.19f, 0.06f, 0f) : Vector3.zero;   // nằm: xoay quanh chân rồi kéo về giữa
             int order = Layers.Unit(transform.position.y);
             body.sortingOrder = order;
             carryIcon.sortingOrder = order + 1;
             if (!talking && bubble != null) bubble.enabled = false;
             if (bubble != null) bubble.sortingOrder = order + 2;
-            carryIcon.transform.localPosition = new Vector3(0, inWater ? 0.17f : 0.25f, 0);  // sát đỉnh đầu; bơi: đội trên đầu
+            carryIcon.transform.localPosition = new Vector3(0, inWater ? 0.36f : 0.44f, 0);  // người neo ở chân: sát đỉnh đầu; bơi: đội trên đầu
         }
     }
 }

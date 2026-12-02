@@ -5,11 +5,15 @@ using UnityEngine;
 namespace Raft.EditorTools
 {
     // GDD 11: mọi hình trong Assets/Art dùng PPU 32 (1 ô 32px = 1 unit), Point, không nén.
-    // Điểm neo: hình vuông -> giữa hình. Hình cao hơn rộng (công trình 32x48 có phần nhô lên trên ô)
-    // -> giữa phần vuông dưới cùng, để phần ô vẫn nằm đúng giữa ô và phần thừa nhô lên trên.
+    // Điểm neo ở đáy (vị trí của vật = chỗ chạm sàn), cho khớp World.Ground (đường sàn hàng 24 của ô):
+    //   Units/      người khung 16: neo ở chân (mép dưới hàng 13 -> cách đáy hình 2px)
+    //   Buildings/  công trình, cây, đá: neo ở đường sàn (mép dưới hàng 24 của ô -> cách đáy hình 7px)
+    //   còn lại     (ô nền, đồ vật, icon, dấu hiệu): giữa hình
     public class PixelArtImporter : AssetPostprocessor
     {
-        public override uint GetVersion() { return 3; }
+        public override uint GetVersion() { return 4; }
+
+        const float FeetFromBottom = 2f, GroundFromBottom = 7f;
 
         void OnPreprocessTexture()
         {
@@ -25,10 +29,16 @@ namespace Raft.EditorTools
             var st = new TextureImporterSettings();
             ti.ReadTextureSettings(st);
             int w, h;
-            if (ReadPngSize(assetPath, out w, out h) && h > w)
+            bool sized = ReadPngSize(assetPath, out w, out h);
+            if (sized && assetPath.StartsWith("Assets/Art/Units/"))
             {
                 st.spriteAlignment = (int)SpriteAlignment.Custom;
-                st.spritePivot = new Vector2(0.5f, (w * 0.5f) / h);
+                st.spritePivot = new Vector2(0.5f, FeetFromBottom / h);
+            }
+            else if (sized && assetPath.StartsWith("Assets/Art/Buildings/"))
+            {
+                st.spriteAlignment = (int)SpriteAlignment.Custom;
+                st.spritePivot = new Vector2(0.5f, GroundFromBottom / h);
             }
             else st.spriteAlignment = (int)SpriteAlignment.Center;
             st.spriteMeshType = SpriteMeshType.FullRect;
