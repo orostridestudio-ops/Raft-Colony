@@ -5,7 +5,7 @@ Chạy: python Tools/art_island.py -> Game/Assets/Art/Tiles|Buildings/*.png + Ar
   shore_front         : bờ cát dốc xuống nước + bọt (đặt chồng lên ô đảo ở hàng dưới cùng của đảo)
   shore_L / shore_R   : dải bọt sát mép trái / phải
   palm                : cây dừa (chặt lấy gỗ) — 32x48, gốc ở đường sàn hàng 24, tán vươn lên quá ô
-  rock                : tảng đá (đập lấy đá) — 32x32
+  rock                : tảng đá (đập lấy đá) — 32x32, chạm sàn ở hàng 24
   smoke               : khói độc ban đêm phủ đảo (bán trong suốt, lát liền)
 """
 import math
@@ -188,20 +188,20 @@ def palm():
 
 def rock():
     c = Cv()
-    cx, cy = 15.5, 21
+    cx, cy = 15.5, 18                                  # chạm sàn ở hàng GROUND (24) như công trình
     for y in range(T):
         for x in range(T):
             dx, dy = (x + 0.5 - cx) / 10.5, (y + 0.5 - cy) / 7.5
-            if dx * dx + dy * dy > 1 or y > 27:
+            if dx * dx + dy * dy > 1 or y > GROUND:
                 continue
             top = y < cy - 1 - abs(dx) * 2                     # mặt trên sáng
             col = ST[3] if top and dx < 0 else ST[2] if top else ST[1] if dx < 0.3 else ST[0]
             c.set(x, y, col)
-    for (x, y) in ((12, 18), (13, 19), (19, 22), (20, 23), (9, 23)):   # vết nứt
+    for (x, y) in ((12, 15), (13, 16), (19, 19), (20, 20), (9, 20)):   # vết nứt
         c.set(x, y, ST[0])
     for x in range(7, 25):
-        if c.get(x, 28) is None:
-            c.set(x, 28, rgb("2c4a28"), 110)
+        if c.get(x, GROUND + 1) is None:
+            c.set(x, GROUND + 1, rgb("2c4a28"), 110)
     return c.image(outline=True)
 
 
