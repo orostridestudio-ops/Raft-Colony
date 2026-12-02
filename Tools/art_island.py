@@ -4,7 +4,8 @@ Chạy: python Tools/art_island.py -> Game/Assets/Art/Tiles|Buildings/*.png + Ar
   grass_0/1, sand_0/1 : nền (lát liền)
   shore_front         : bờ cát dốc xuống nước + bọt (đặt chồng lên ô đảo ở hàng dưới cùng của đảo)
   shore_L / shore_R   : dải bọt sát mép trái / phải
-  palm, rock          : cây dừa (chặt lấy gỗ), tảng đá (đập lấy đá) — 32x32, chân ở giữa ô
+  palm                : cây dừa (chặt lấy gỗ) — 32x48, gốc ở đường sàn hàng 24, tán vươn lên quá ô
+  rock                : tảng đá (đập lấy đá) — 32x32
   smoke               : khói độc ban đêm phủ đảo (bán trong suốt, lát liền)
 """
 import math
@@ -42,26 +43,29 @@ def H(*a):
 
 
 class Cv:
-    def __init__(self):
-        self.px = [[None] * T for _ in range(T)]
+    """Toạ độ theo ô (y 0..31); off > 0 thì có thêm phần nhô lên trên ô (y âm tới -off), ảnh cao T + off."""
+    def __init__(self, off=0):
+        self.off = off
+        self.h = T + off
+        self.px = [[None] * T for _ in range(self.h)]
 
     def set(self, x, y, col, a=255):
-        if 0 <= x < T and 0 <= y < T:
-            self.px[y][x] = (col, a)
+        if 0 <= x < T and -self.off <= y < T:
+            self.px[y + self.off][x] = (col, a)
 
     def get(self, x, y):
-        return self.px[y][x] if 0 <= x < T and 0 <= y < T else None
+        return self.px[y + self.off][x] if 0 <= x < T and -self.off <= y < T else None
 
     def image(self, outline=False):
-        img = Image.new("RGBA", (T, T), (0, 0, 0, 0))
-        for y in range(T):
+        img = Image.new("RGBA", (T, self.h), (0, 0, 0, 0))
+        for y in range(-self.off, T):
             for x in range(T):
-                p = self.px[y][x]
+                p = self.get(x, y)
                 if p is not None:
-                    img.putpixel((x, y), p[0] + (p[1],))
+                    img.putpixel((x, y + self.off), p[0] + (p[1],))
                 elif outline and any((q := self.get(x + dx, y + dy)) is not None and q[0] != K
                                      for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    img.putpixel((x, y), K + (255,))
+                    img.putpixel((x, y + self.off), K + (255,))
         return img
 
 
@@ -138,34 +142,46 @@ def corner(which):
     return c.image()
 
 
+GROUND = 24   # đường sàn chung với công trình (art_build.py)
+
+
 def palm():
-    c = Cv()
-    # thân cong nhẹ sang phải, có đốt
-    trunk = [(14, 29), (14, 28), (14, 27), (15, 26), (15, 25), (15, 24), (15, 23), (16, 22), (16, 21), (16, 20),
-             (16, 19), (17, 18), (17, 17), (17, 16), (17, 15), (17, 14), (17, 13), (17, 12)]
-    for i, (x, y) in enumerate(trunk):
-        c.set(x, y, TR[2] if i % 3 else TR[0])
-        c.set(x + 1, y, TR[1] if i % 3 else TR[0])
-    # bóng dưới gốc
-    for x in range(10, 22):
-        if c.get(x, 30) is None:
-            c.set(x, 30, rgb("2c4a28"), 120)
-    # tán lá: 5 tàu lá toả ra từ ngọn (17,11)
-    fronds = [((17, 11), (6, 9), (3, 13)), ((17, 11), (10, 4), (7, 6)), ((18, 11), (24, 4), (27, 6)),
-              ((18, 11), (28, 9), (30, 13)), ((17, 11), (17, 3), (17, 2))]
+    c = Cv(off=16)
+    # bóng mờ dưới gốc
+    for x in range(9, 23):
+        for y in (GROUND, GROUND + 1):
+            if abs(x - 15.5) < (6.5 if y == GROUND else 4.5):
+                c.set(x, y, rgb("2c4a28"), 110)
+    # thân: từ gốc (hàng 24) cong nhẹ sang phải lên ngọn (hàng -6), rộng 3px ở gốc, 2px lên trên, đốt mỗi 3px
+    top = -6
+    for y in range(GROUND, top - 1, -1):
+        t = (GROUND - y) / (GROUND - top)
+        x = round(13.5 + 4 * t * t)
+        w = 3 if y > GROUND - 4 else 2
+        ring = (GROUND - y) % 3 == 0
+        for k in range(w):
+            col = TR[0] if ring else (TR[2] if k == 0 else TR[1])
+            c.set(x + k, y, col)
+    cx, cy = 18, top - 1                               # ngọn
+    # tán lá: 6 tàu lá toả ra, rủ xuống ở đầu
+    fronds = [((cx, cy), (6, cy - 5), (1, cy + 4)), ((cx, cy), (9, cy - 9), (4, cy - 6)),
+              ((cx, cy), (16, cy - 10), (12, cy - 9)), ((cx + 1, cy), (25, cy - 9), (29, cy - 5)),
+              ((cx + 1, cy), (28, cy - 4), (31, cy + 4)), ((cx, cy), (21, cy - 6), (24, cy + 6))]
     for (s0, mid, end) in fronds:
         pts = []
-        for i in range(13):
-            t = i / 12
+        for i in range(15):
+            t = i / 14
             x = (1 - t) ** 2 * s0[0] + 2 * (1 - t) * t * mid[0] + t * t * end[0]
             y = (1 - t) ** 2 * s0[1] + 2 * (1 - t) * t * mid[1] + t * t * end[1]
             pts.append((round(x), round(y)))
         for i, (x, y) in enumerate(pts):
-            w = 2 if 2 < i < 10 else 1
+            w = 2 if 2 < i < 12 else 1
             for k in range(w):
-                c.set(x, y + k, LF[3] if k == 0 and i < 8 else LF[2])
+                c.set(x, y + k, LF[3] if k == 0 and i < 9 else LF[2])
             c.set(x, y + w, LF[0])
-    for (x, y) in ((16, 12), (18, 12), (17, 13)):           # trái dừa
+            if 4 < i < 11:
+                c.set(x, y + w + 1, LF[1])                 # mép lá dày, có khối
+    for (x, y) in ((cx - 1, cy + 1), (cx + 1, cy + 1), (cx, cy + 2), (cx + 2, cy + 2)):   # chùm dừa
         c.set(x, y, COCO)
     return c.image(outline=True)
 
@@ -259,7 +275,7 @@ def main():
             if (x + dx, y) not in cells and (x, y + dy) not in cells:
                 sc.alpha_composite(tiles["corner_" + w], (x * T, y * T))
     for n, (x, y) in (("palm", (6, 2)), ("palm", (8, 3)), ("rock", (7, 4)), ("palm", (9, 4))):
-        sc.alpha_composite(objs[n], (x * T, y * T))
+        sc.alpha_composite(objs[n], (x * T, y * T - (objs[n].height - T)))   # hình cao: phần thừa nhô lên trên ô
     units = OUT / "Units"
     for n, f, p in (("crew_b", "work", (7 * T - 6, 3 * T + 12)), ("crew_c", "walk1", (5 * T + 10, 4 * T + 6)), ("crew_a", "idle", (2 * T + 8, 3 * T + 4))):
         sc.alpha_composite(Image.open(units / f"{n}_{f}.png"), p)
