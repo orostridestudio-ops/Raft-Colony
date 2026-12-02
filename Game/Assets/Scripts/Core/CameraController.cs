@@ -45,12 +45,30 @@ namespace Raft
             float wheel = Input.mouseScrollDelta.y;
             if (wheel > 0 && zoomIndex > 0) { zoomIndex--; ApplyZoom(); }
             if (wheel < 0 && zoomIndex < zoomWidths.Length - 1) { zoomIndex++; ApplyZoom(); }
+            Clamp();
         }
 
         // Đưa camera tới một điểm (bấm lần 2 vào ảnh thuyền viên).
         public void FocusOn(Vector3 p)
         {
             transform.position = new Vector3(p.x, p.y, transform.position.z);
+            Clamp();
+        }
+
+        // Giữ khung nhìn trong vùng nước đã vẽ (World.waterArea) để không kéo ra ngoài bản đồ.
+        // Mép trái chừa thêm vì lưới nước dời theo dòng tới 3 ô.
+        void Clamp()
+        {
+            var W = World.I;
+            if (W == null || cam == null) return;
+            var a = W.waterArea;
+            float minX = a.xMin - 0.5f + 3f, maxX = a.xMax - 0.5f;
+            float minY = a.yMin - 0.5f, maxY = a.yMax - 0.5f;
+            float halfH = cam.orthographicSize, halfW = halfH * cam.aspect;
+            var p = transform.position;
+            p.x = maxX - minX > 2 * halfW ? Mathf.Clamp(p.x, minX + halfW, maxX - halfW) : (minX + maxX) * 0.5f;
+            p.y = maxY - minY > 2 * halfH ? Mathf.Clamp(p.y, minY + halfH, maxY - halfH) : (minY + maxY) * 0.5f;
+            transform.position = p;
         }
 
         void ApplyZoom()

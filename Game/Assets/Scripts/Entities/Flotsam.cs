@@ -55,14 +55,17 @@ namespace Raft
             icon.transform.localPosition = new Vector3(0, Mathf.Round(Mathf.Sin(bob)) / 32f, 0);   // nhấp nhô đúng 1 pixel
         }
 
-        // Phía trước (trong dòng chảy) có bè / đảo không, xét cả mép trên và dưới của món đồ.
+        // Mép trước của món đồ (nửa bề ngang ~6px) và phần nổi trên mặt nước (~5px trên tâm, 2px dưới).
+        const float HalfWidth = 0.2f, Top = 0.15f, Bottom = -0.06f;
+
+        // Mép trước món đồ vừa chạm bè / đảo chưa (xét mép trên và dưới của phần nổi).
         static bool Blocked(Vector3 p)
         {
             var W = World.I;
             if (W == null) return false;
-            for (int k = -1; k <= 1; k += 2)
+            foreach (float dy in new[] { Top, Bottom })
             {
-                var c = World.Cell(p + new Vector3(0.4f, k * 0.22f, 0f));
+                var c = World.Cell(p + new Vector3(HalfWidth, dy, 0f));
                 if (W.IsRaft(c) || W.IsIsland(c)) return true;
             }
             return false;
@@ -72,7 +75,7 @@ namespace Raft
         static int DodgeDir(Vector3 p)
         {
             var W = World.I;
-            var ahead = World.Cell(p + new Vector3(0.4f, 0f, 0f));
+            var ahead = World.Cell(p + new Vector3(HalfWidth, 0f, 0f));
             for (int d = 1; d < 64; d++)
             {
                 bool upFree = !W.IsRaft(ahead + new Vector2Int(0, d)) && !W.IsIsland(ahead + new Vector2Int(0, d));
