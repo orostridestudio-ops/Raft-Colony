@@ -1,6 +1,6 @@
 """Công trình trên bè, 32x32 nhìn chéo kiểu ô nhà HordeLab: khối liền, viền tối quanh khối, ít màu.
 
-Chạy: python Tools/art_build.py  -> Game/Assets/Art/Buildings/*.png + Art/preview/build_scene.png
+Chạy: python Tools/art_build.py  -> Game/Assets/Art/Buildings/*.png (32x48: ô 32 + 16 nhô lên) + Art/preview/build_scene.png
   tent    : lều vải chữ A (2 mái + mặt trước tam giác có cửa tối, cọc chằng)
   chest   : rương gỗ (nắp, mặt trước, đai sắt, khoá)
   firepit : bếp lửa trên vòng đá, củi, lửa, que xiên cá
@@ -14,6 +14,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "Game/Assets/Art/Buildings"
 T = 32
+# Khung hình công trình 32 rộng x 48 cao: 32 hàng dưới là ô, 16 hàng trên (y âm) cho phần nhô quá ô (mái lều, cọc...)
+# để đồ cao trông có chiều cao. Importer đặt điểm neo ở giữa phần vuông dưới cùng nên vị trí trên ô không đổi.
+OFF = 16
+H = T + OFF
 
 
 def rgb(s):
@@ -33,15 +37,16 @@ C = {  # bảng màu chung
 
 
 class Cv:
+    """Toạ độ theo ô: y 0..31 là ô, y âm tới -16 là phần nhô lên trên ô."""
     def __init__(self):
-        self.px = [[None] * T for _ in range(T)]
+        self.px = [[None] * T for _ in range(H)]
 
     def set(self, x, y, col):
-        if 0 <= x < T and 0 <= y < T:
-            self.px[y][x] = col
+        if 0 <= x < T and -OFF <= y < T:
+            self.px[y + OFF][x] = col
 
     def get(self, x, y):
-        return self.px[y][x] if 0 <= x < T and 0 <= y < T else None
+        return self.px[y + OFF][x] if 0 <= x < T and -OFF <= y < T else None
 
     def rect(self, x0, y0, x1, y1, col):
         for y in range(y0, y1 + 1):
@@ -49,20 +54,20 @@ class Cv:
                 self.set(x, y, col)
 
     def image(self):
-        img = Image.new("RGBA", (T, T), (0, 0, 0, 0))
-        for y in range(T):
+        img = Image.new("RGBA", (T, H), (0, 0, 0, 0))
+        for y in range(-OFF, T):
             for x in range(T):
-                c = self.px[y][x]
+                c = self.get(x, y)
                 if c is not None:
-                    img.putpixel((x, y), c + (255,))
+                    img.putpixel((x, y + OFF), c + (255,))
                 elif any(self.get(x + dx, y + dy) not in (None, K) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    img.putpixel((x, y), K + (255,))
+                    img.putpixel((x, y + OFF), K + (255,))
         return img
 
 
 def tent():
     c = Cv()
-    cx, top, base, half_w = 15.5, 14, 27, 11.5
+    cx, top, base, half_w = 15.5, 12, 27, 11.5
 
     def edge_y(x):          # mép trước của 2 mái (đường chéo từ đỉnh xuống 2 góc)
         return base - (half_w - abs(x + 0.5 - cx)) * (base - top) / half_w
@@ -160,7 +165,7 @@ def catcher():
     c.rect(11, 21, 20, 21, C["w1"])
     # 2 cọc sau: ló lên trên mép sau của bạt
     for px in (4, 27):
-        c.rect(px, 2, px, 5, C["w1"])
+        c.rect(px, 1, px, 5, C["w1"])
     # bạt: mặt trên nhìn chéo, võng vào giữa (càng vào trong càng sẫm), vũng nước ở giữa
     x0, x1, y0, y1 = 4, 27, 4, 14
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -229,18 +234,18 @@ def on_ground(name, img):
     if dy == 0:
         return img
     out = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    out.alpha_composite(img, (0, dy)) if dy > 0 else out.alpha_composite(img.crop((0, -dy, T, T)), (0, 0))
+    out.alpha_composite(img, (0, dy)) if dy > 0 else out.alpha_composite(img.crop((0, -dy, T, H)), (0, 0))
     return out
 
 
 def ground_row(img):
     """Hàng thấp nhất của thân công trình (bỏ viền tối và cọc chằng lều)."""
     px = img.load()
-    for y in range(T - 1, -1, -1):
+    for y in range(H - 1, -1, -1):
         row = [px[x, y] for x in range(T)]
         body = [p for p in row if p[3] > 0 and p[:3] != K]
         if len(body) >= 2:
-            return y
+            return y - OFF          # đổi về toạ độ ô
     return -1
 
 
@@ -270,14 +275,14 @@ def main():
         if (x + 1, y) not in cells:
             sc.alpha_composite(Image.open(tiles / "raft_capR.png"), (x * T, y * T))
     for n, (x, y) in (("tent", (1, 1)), ("catcher", (2, 1)), ("tank", (3, 1)), ("chest", (5, 1)), ("firepit", (4, 2))):
-        sc.alpha_composite(items[n], (x * T, y * T))
+        sc.alpha_composite(items[n], (x * T, y * T - OFF))
     units = ROOT / "Game/Assets/Art/Units"
     for n, f, p in (("crew_a", "idle", (3 * T + 8, 2 * T + 4)), ("crew_b", "work", (4 * T + 26, 2 * T + 10)), ("crew_c", "walk1", (2 * T + 10, 3 * T + 2))):
         sc.alpha_composite(Image.open(units / f"{n}_{f}.png"), p)
     sc.resize((sc.width * 3, sc.height * 3), Image.NEAREST).save(ROOT / "Art/preview/build_scene.png")
-    sheet = Image.new("RGBA", (len(items) * 36 * 6, 36 * 6), (90, 60, 36, 255))
+    sheet = Image.new("RGBA", (len(items) * 36 * 6, (H + 4) * 6), (90, 60, 36, 255))
     for i, im in enumerate(items.values()):
-        sheet.alpha_composite(im.resize((T * 6, T * 6), Image.NEAREST), (i * 36 * 6 + 12, 12))
+        sheet.alpha_composite(im.resize((T * 6, H * 6), Image.NEAREST), (i * 36 * 6 + 12, 12))
     sheet.save(ROOT / "Art/preview/build_items.png")
     print("  xong")
 

@@ -16,7 +16,7 @@
 ## Đồ hoạ
 - Vẽ **kiểu HordeLab** (xem GDD mục 10): ô 32px nhìn chéo, người khung 16 nhìn ngang. Mẫu: `E:\HordeLab\HordeLab\Assets\_Project\Resources\Art` (Buildings 32x32, Units 16x16).
 - Đặt từng pixel có chủ đích (công cụ `Tools/art_*.py`), mỗi hàng của người cùng bề rộng, khối liền mạch; vẽ thử từng món, cho người dùng duyệt rồi mới làm tiếp.
-- Mọi công trình chạm sàn cùng một hàng pixel (hàng 24 của ô 32, viền tối hàng 25 — thân đồ nằm quanh giữa ô, không sát đáy ô) để các món cùng hàng ô trông ngang nhau; `art_build.py` tự kiểm tra (GROUND / SHIFT).
+- Mọi công trình chạm sàn cùng một hàng pixel (hàng 24 của ô 32, viền tối hàng 25 — thân đồ nằm quanh giữa ô, không sát đáy ô). Hình công trình khung 32x48: đồ cao được nhô lên quá ô (không cắt bớt) cho có chiều cao; hình cao hơn rộng được importer neo ở giữa phần vuông dưới cùng để các món cùng hàng ô trông ngang nhau; `art_build.py` tự kiểm tra (GROUND / SHIFT).
 
 ## Làm việc với Unity
 - Làm theo kiểu Unity chuẩn: prefab, scene, ScriptableObject, sửa được trong Editor; không dựng mọi thứ bằng code.
