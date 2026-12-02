@@ -66,37 +66,43 @@ class Cv:
 
 
 def tent():
+    """Lều to: gần kín bề ngang ô, chân ở đường sàn GROUND, sống lều + đầu cọc nhô lên quá ô (y âm)."""
     c = Cv()
-    cx, top, base, half_w = 15.5, 12, 27, 11.5
+    cx, base, half_w, front_h, depth = 15.5, 24, 14, 20, 10
+    top = base - front_h                                       # đỉnh mặt trước
 
     def edge_y(x):          # mép trước của 2 mái (đường chéo từ đỉnh xuống 2 góc)
-        return base - (half_w - abs(x + 0.5 - cx)) * (base - top) / half_w
+        return base - (half_w - abs(x + 0.5 - cx)) * front_h / half_w
 
     for x in range(T):
         if abs(x + 0.5 - cx) > half_w + 0.01:
             continue
         ey = edge_y(x)
-        for y in range(T):
-            if ey - 8 <= y < ey:                                   # mái (kéo về phía sau 8px)
+        for y in range(-OFF, T):
+            if ey - depth <= y < ey:                           # mái (kéo về phía sau)
                 left = x + 0.5 < cx
                 col = C["can2"] if left else C["can1"]
-                if abs((ey - y) - 4) < 0.5:
-                    col = C["seam"] if not left else C["can1"]     # đường may giữa mái
+                if abs((ey - y) - depth / 2) < 0.5:
+                    col = C["seam"] if not left else C["can1"]  # đường may giữa mái
+                if abs((ey - y) - 1) < 0.5:
+                    col = C["can1"] if left else C["can0"]      # viền mép mái
                 c.set(x, y, col)
-            elif ey <= y <= base:                                  # mặt trước tam giác
+            elif ey <= y <= base:                              # mặt trước tam giác
                 c.set(x, y, C["can0"])
-    for y in range(top - 8, top + 1):                              # sống lều
+    for y in range(top - depth, top + 1):                      # sống lều
         c.set(15, y, C["seam"]); c.set(16, y, C["seam"])
-    for y in range(17, base + 1):                                  # cửa lều tối + vạt cửa
-        half = (y - 17) * 0.42
+    door_top = top + 7
+    for y in range(door_top, base + 1):                        # cửa lều tối + 2 vạt cửa vén ra
+        half = (y - door_top) * 0.36
         for x in range(T):
             d = abs(x + 0.5 - cx)
             if d <= half:
                 c.set(x, y, C["door"])
-            elif d <= half + 1.2 and y > 19:
+            elif d <= half + 1.5 and y > door_top + 2:
                 c.set(x, y, C["can1"])
-    c.set(15, top - 9, C["w1"]); c.set(16, top - 9, C["w1"])       # đầu cọc
-    for (px, py) in ((2, 26), (29, 26)):                            # cọc chằng 2 góc
+    for y in (top - depth - 2, top - depth - 1):               # đầu cọc nhô trên sống lều
+        c.set(15, y, C["w1"]); c.set(16, y, C["w1"])
+    for (px, py) in ((1, base - 1), (30, base - 1)):            # cọc chằng 2 góc
         c.set(px, py, C["w2"]); c.set(px, py + 1, C["w0"])
     return c.image()
 
@@ -226,7 +232,7 @@ def tank():
 # Đường sàn chung: mọi công trình chạm sàn ở hàng pixel 24 của ô (viền tối ở hàng 25) — thân đồ nằm quanh giữa ô,
 # để các món đặt cùng một hàng ô trông ngang nhau. SHIFT dời hình đã vẽ cho đúng đường sàn.
 GROUND = 24
-SHIFT = {"tent": -3, "chest": 0, "firepit": -1, "catcher": -1, "tank": -4}
+SHIFT = {"tent": 0, "chest": 0, "firepit": -1, "catcher": -1, "tank": -4}
 
 
 def on_ground(name, img):
