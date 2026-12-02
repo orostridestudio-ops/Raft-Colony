@@ -5,7 +5,7 @@ Chạy: python Tools/art_island.py -> Game/Assets/Art/Tiles|Buildings/*.png + Ar
   shore_front         : bờ cát dốc xuống nước + bọt (đặt chồng lên ô đảo ở hàng dưới cùng của đảo)
   shore_L / shore_R   : dải bọt sát mép trái / phải
   palm                : cây dừa (chặt lấy gỗ) — 32x48, gốc ở đường sàn hàng 24, tán vươn lên quá ô
-  rock                : tảng đá (đập lấy đá) — 32x32, chạm sàn ở hàng 24
+  rock                : tảng đá góc cạnh (đập lấy đá) — 32x32, chạm sàn ở hàng 24
   smoke               : khói độc ban đêm phủ đảo (bán trong suốt, lát liền)
 """
 import math
@@ -186,22 +186,67 @@ def palm():
     return c.image(outline=True)
 
 
-def rock():
-    c = Cv()
-    cx, cy = 15.5, 18                                  # chạm sàn ở hàng GROUND (24) như công trình
+# Tảng đá góc cạnh: đỉnh bằng, 3 mặt (trên sáng, trái vừa, phải tối), vết nứt, hòn nhỏ cạnh chân, rêu; chạm sàn hàng GROUND.
+MOSS = [rgb("3e7a34"), rgb("5fa246")]
+
+
+def inside(poly, x, y):
+    """Điểm (tâm pixel) nằm trong đa giác."""
+    px, py = x + 0.5, y + 0.5
+    c = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]; xj, yj = poly[j]
+        if (yi > py) != (yj > py) and px < (xj - xi) * (py - yi) / (yj - yi) + xi:
+            c = not c
+        j = i
+    return c
+
+
+def fill(c, poly, col):
     for y in range(T):
         for x in range(T):
-            dx, dy = (x + 0.5 - cx) / 10.5, (y + 0.5 - cy) / 7.5
-            if dx * dx + dy * dy > 1 or y > GROUND:
-                continue
-            top = y < cy - 1 - abs(dx) * 2                     # mặt trên sáng
-            col = ST[3] if top and dx < 0 else ST[2] if top else ST[1] if dx < 0.3 else ST[0]
-            c.set(x, y, col)
-    for (x, y) in ((12, 15), (13, 16), (19, 19), (20, 20), (9, 20)):   # vết nứt
-        c.set(x, y, ST[0])
-    for x in range(7, 25):
-        if c.get(x, GROUND + 1) is None:
+            if inside(poly, x, y):
+                c.set(x, y, col)
+
+
+def line(c, pts, col):
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for i in range(n + 1):
+            c.set(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), col)
+
+
+def rock():
+    c = Cv()
+    g = GROUND + 1                                   # mép dưới hàng 24
+    # bóng mờ dưới chân
+    for x in range(5, 29):
+        if 5 <= x <= 28:
             c.set(x, GROUND + 1, rgb("2c4a28"), 110)
+    # tảng lớn: 3 mặt (trên sáng, trái vừa, phải tối)
+    body = [(5, g), (4, 17), (7, 12), (11, 10), (18, 10), (21, 11), (24, 15), (24, 21), (22, g)]
+    top = [(7, 12), (11, 10), (18, 10), (21, 11), (22, 13), (15, 16), (6, 14)]
+    right = [(15, 16), (22, 13), (24, 15), (24, 21), (22, g), (14, g)]
+    fill(c, body, ST[2])
+    fill(c, right, ST[0])
+    fill(c, top, ST[3])
+    line(c, [(6, 14), (15, 16)], ST[1])              # mép gãy giữa mặt trên và mặt trái
+    line(c, [(15, 16), (22, 13)], ST[1])             # mép gãy mặt trên / mặt phải
+    line(c, [(15, 16), (14, 24)], ST[1])             # mép gãy mặt trái / mặt phải
+    for x in range(11, 18):                          # viền sáng mép trên phẳng
+        c.set(x, 10, rgb("dedce4"))
+    line(c, [(19, 17), (20, 20), (19, 22)], ST[1])   # vết nứt mặt phải
+    line(c, [(8, 18), (10, 20)], ST[1])              # vết nứt mặt trái
+    # hòn nhỏ bên phải chân
+    small = [(21, g), (22, 21), (25, 19), (28, 20.5), (28, g)]
+    stop = [(22, 21), (25, 19), (28, 20.5), (25, 22)]
+    fill(c, small, ST[1])
+    fill(c, stop, ST[2])
+    line(c, [(25, 22), (25, 24)], ST[0])
+    # rêu ở chân
+    for (x, y, k) in ((5, 23, 0), (6, 23, 1), (6, 24, 0), (11, 24, 0), (12, 24, 1), (21, 24, 1)):
+        c.set(x, y, MOSS[k])
     return c.image(outline=True)
 
 
