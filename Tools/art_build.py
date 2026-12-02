@@ -62,7 +62,7 @@ class Cv:
 
 def tent():
     c = Cv()
-    cx, top, base, half_w = 15.5, 12, 27, 11.5
+    cx, top, base, half_w = 15.5, 14, 27, 11.5
 
     def edge_y(x):          # mép trước của 2 mái (đường chéo từ đỉnh xuống 2 góc)
         return base - (half_w - abs(x + 0.5 - cx)) * (base - top) / half_w
@@ -160,7 +160,7 @@ def catcher():
     c.rect(11, 21, 20, 21, C["w1"])
     # 2 cọc sau: ló lên trên mép sau của bạt
     for px in (4, 27):
-        c.rect(px, 1, px, 5, C["w1"])
+        c.rect(px, 2, px, 5, C["w1"])
     # bạt: mặt trên nhìn chéo, võng vào giữa (càng vào trong càng sẫm), vũng nước ở giữa
     x0, x1, y0, y1 = 4, 27, 4, 14
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -218,10 +218,10 @@ def tank():
     return c.image()
 
 
-# Đường sàn chung: mọi công trình chạm sàn ở hàng pixel 27 của ô (viền tối ở hàng 28),
+# Đường sàn chung: mọi công trình chạm sàn ở hàng pixel 24 của ô (viền tối ở hàng 25) — thân đồ nằm quanh giữa ô,
 # để các món đặt cùng một hàng ô trông ngang nhau. SHIFT dời hình đã vẽ cho đúng đường sàn.
-GROUND = 27
-SHIFT = {"tent": 0, "chest": 3, "firepit": 2, "catcher": 2, "tank": -1}
+GROUND = 24
+SHIFT = {"tent": -3, "chest": 0, "firepit": -1, "catcher": -1, "tank": -4}
 
 
 def on_ground(name, img):
