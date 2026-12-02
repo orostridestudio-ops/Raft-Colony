@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a557175d2de673b43b8544f4f4d8341e, type: 3}
+  m_Name: Minh
+  m_EditorClassIdentifier: Assembly-CSharp::Raft.ColonistDef
+  displayName: Minh
+  idle: {fileID: 21300000, guid: 10c592444a9cc94408c058097f9a9ecc, type: 3}
+  walk1: {fileID: 21300000, guid: 1b0304edd1d6c2546a1eff9c2d859986, type: 3}
+  walk2: {fileID: 21300000, guid: 60a6cc84b19c4474ebe4e78370cd047f, type: 3}
+  work: {fileID: 21300000, guid: f5af4c0880392a146af5e2bd21cd016b, type: 3}
+  swim1: {fileID: 21300000, guid: 3d165cf90f7aa6448bf3adf5bcc9c6f4, type: 3}
+  swim2: {fileID: 21300000, guid: 89562dfa5afc3d247845356fecf49866, type: 3}
+  sit: {fileID: 21300000, guid: 6eb958d3e1c08ae46b0dfcfe13291b36, type: 3}
+  strengths: 0300000004000000
+  weaknesses: 00000000
+  traits:
+  - {fileID: 11400000, guid: 74ced038c3d10ab4a81422fb00e44615, type: 2}

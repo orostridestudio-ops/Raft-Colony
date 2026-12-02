@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae0c89345c2ca0847bd48c27db4b6b73, type: 3}
+  m_Name: Raft
+  m_EditorClassIdentifier: Assembly-CSharp::Raft.BuildCategory
+  displayName: Raft
+  icon: {fileID: 21300000, guid: a8a881b695c2c594d9eef342885f2c90, type: 3}
+  builds:
+  - {fileID: 11400000, guid: bb04ed665412da54283f1602108c14c0, type: 2}
+  - {fileID: 11400000, guid: 013f1c5135219834f9efb27b52ce5e9b, type: 2}

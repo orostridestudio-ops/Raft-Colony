@@ -1,0 +1,4 @@
+# 1 pixel trắng: lớp tối ban đêm, thanh nhu cầu, khung chọn.
+palette:
+W = #ffffff
+W

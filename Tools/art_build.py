@@ -1,0 +1,242 @@
+"""Công trình trên bè, 32x32 nhìn chéo kiểu ô nhà HordeLab: khối liền, viền tối quanh khối, ít màu.
+
+Chạy: python Tools/art_build.py  -> Game/Assets/Art/Buildings/*.png + Art/preview/build_scene.png
+  tent    : lều vải chữ A (2 mái + mặt trước tam giác có cửa tối, cọc chằng)
+  chest   : rương gỗ (nắp, mặt trước, đai sắt, khoá)
+  firepit : bếp lửa trên vòng đá, củi, lửa, que xiên cá
+  catcher : bạt căng trên 2 cọc hứng nước mưa xuống thùng gỗ
+  tank    : bể gỗ to, miệng mở thấy mặt nước, 3 đai sắt, gáo múc treo bên hông
+"""
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "Game/Assets/Art/Buildings"
+T = 32
+
+
+def rgb(s):
+    s = s.lstrip("#")
+    return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+
+
+K = rgb("1b1a24")
+C = {  # bảng màu chung
+    "can0": rgb("a08758"), "can1": rgb("c8b07c"), "can2": rgb("e4d2a2"), "seam": rgb("8a7248"), "door": rgb("3a2a2c"),
+    "w0": rgb("5a3820"), "w1": rgb("7e5030"), "w2": rgb("a0683c"), "w3": rgb("c08850"),
+    "st0": rgb("5e5c68"), "st1": rgb("8a8896"), "st2": rgb("b4b2c0"),
+    "fe0": rgb("6a7084"), "fe1": rgb("9aa2b6"), "gold": rgb("e8c050"),
+    "ash": rgb("3c3434"), "f0": rgb("d84a30"), "f1": rgb("f09030"), "f2": rgb("ffd860"),
+    "wat0": rgb("2f6aae"), "wat1": rgb("5a9ad4"), "fish": rgb("8ab4d0"),
+}
+
+
+class Cv:
+    def __init__(self):
+        self.px = [[None] * T for _ in range(T)]
+
+    def set(self, x, y, col):
+        if 0 <= x < T and 0 <= y < T:
+            self.px[y][x] = col
+
+    def get(self, x, y):
+        return self.px[y][x] if 0 <= x < T and 0 <= y < T else None
+
+    def rect(self, x0, y0, x1, y1, col):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                self.set(x, y, col)
+
+    def image(self):
+        img = Image.new("RGBA", (T, T), (0, 0, 0, 0))
+        for y in range(T):
+            for x in range(T):
+                c = self.px[y][x]
+                if c is not None:
+                    img.putpixel((x, y), c + (255,))
+                elif any(self.get(x + dx, y + dy) not in (None, K) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    img.putpixel((x, y), K + (255,))
+        return img
+
+
+def tent():
+    c = Cv()
+    cx, top, base, half_w = 15.5, 12, 27, 11.5
+
+    def edge_y(x):          # mép trước của 2 mái (đường chéo từ đỉnh xuống 2 góc)
+        return base - (half_w - abs(x + 0.5 - cx)) * (base - top) / half_w
+
+    for x in range(T):
+        if abs(x + 0.5 - cx) > half_w + 0.01:
+            continue
+        ey = edge_y(x)
+        for y in range(T):
+            if ey - 8 <= y < ey:                                   # mái (kéo về phía sau 8px)
+                left = x + 0.5 < cx
+                col = C["can2"] if left else C["can1"]
+                if abs((ey - y) - 4) < 0.5:
+                    col = C["seam"] if not left else C["can1"]     # đường may giữa mái
+                c.set(x, y, col)
+            elif ey <= y <= base:                                  # mặt trước tam giác
+                c.set(x, y, C["can0"])
+    for y in range(top - 8, top + 1):                              # sống lều
+        c.set(15, y, C["seam"]); c.set(16, y, C["seam"])
+    for y in range(17, base + 1):                                  # cửa lều tối + vạt cửa
+        half = (y - 17) * 0.42
+        for x in range(T):
+            d = abs(x + 0.5 - cx)
+            if d <= half:
+                c.set(x, y, C["door"])
+            elif d <= half + 1.2 and y > 19:
+                c.set(x, y, C["can1"])
+    c.set(15, top - 9, C["w1"]); c.set(16, top - 9, C["w1"])       # đầu cọc
+    for (px, py) in ((2, 27), (29, 27)):                            # cọc chằng 2 góc
+        c.set(px, py, C["w2"]); c.set(px, py + 1, C["w0"])
+    return c.image()
+
+
+def chest():
+    c = Cv()
+    c.rect(7, 11, 24, 15, C["w3"])          # nắp (mặt trên)
+    c.rect(7, 11, 24, 11, C["w2"])
+    c.rect(7, 16, 24, 24, C["w2"])          # mặt trước
+    c.rect(7, 16, 24, 16, C["w0"])          # khe nắp
+    c.rect(7, 24, 24, 24, C["w1"])
+    for x in (8, 15, 22):                   # ván dọc
+        if x != 15:
+            c.rect(x, 17, x, 23, C["w1"])
+    for bx in (10, 21):                     # đai sắt
+        c.rect(bx, 11, bx + 1, 24, C["fe1"])
+        c.rect(bx + 1, 11, bx + 1, 24, C["fe0"])
+    c.rect(15, 17, 16, 19, C["gold"])       # khoá
+    c.set(16, 19, C["w0"])
+    return c.image()
+
+
+def firepit():
+    c = Cv()
+    cx, cy = 15.5, 20
+    for y in range(T):
+        for x in range(T):
+            dx, dy = (x + 0.5 - cx) / 10, (y + 0.5 - cy) / 6
+            d = dx * dx + dy * dy
+            if d <= 1:
+                if d > 0.45:                                   # vòng đá: từng viên, khe tối
+                    import math
+                    a = math.atan2(dy, dx)
+                    stone = int((a + 3.2) / 0.62)
+                    edge = ((a + 3.2) % 0.62) < 0.1
+                    col = C["st0"] if edge else (C["st2"] if dy < -0.2 and stone % 2 == 0 else C["st1"])
+                    c.set(x, y, col)
+                else:
+                    c.set(x, y, C["ash"])
+    for (x0, y0, x1, y1) in ((10, 22, 21, 18), (11, 18, 21, 22)):  # 2 khúc củi chéo
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(n + 1):
+            x = round(x0 + (x1 - x0) * i / n); y = round(y0 + (y1 - y0) * i / n)
+            c.set(x, y, C["w1"]); c.set(x, y + 1, C["w0"])
+    flame = ["....2.....", "...212....", "..21112...", "..10001...", ".1000001..", ".10000001.", "..100001.."]
+    for r, row in enumerate(flame):
+        for k, ch in enumerate(row):
+            if ch != ".":
+                c.set(11 + k, 11 + r, C["f2"] if ch == "0" else C["f1"] if ch == "1" else C["f0"])
+    for (px, top) in ((5, 9), (26, 9)):                           # 2 cọc chữ Y + que xiên
+        c.rect(px, top, px, 20, C["w1"])
+        c.set(px - 1, top, C["w2"]); c.set(px + 1, top, C["w2"])
+    c.rect(5, 9, 26, 9, C["w2"])
+    c.rect(13, 10, 18, 11, C["fish"]); c.set(19, 10, C["fish"]); c.set(19, 11, C["fish"]); c.set(14, 10, K)
+    return c.image()
+
+
+def catcher():
+    c = Cv()
+    # thùng gỗ
+    c.rect(11, 17, 20, 18, C["wat1"])                 # mặt nước trong thùng (mặt trên)
+    c.rect(12, 17, 19, 17, C["wat0"])
+    c.rect(10, 16, 21, 16, C["w2"]); c.rect(10, 19, 21, 19, C["w2"])
+    c.set(10, 17, C["w2"]); c.set(10, 18, C["w2"]); c.set(21, 17, C["w1"]); c.set(21, 18, C["w1"])
+    c.rect(10, 20, 21, 28, C["w2"])                   # thân thùng (mặt trước)
+    for x in (12, 15, 18):
+        c.rect(x, 20, x, 28, C["w1"])
+    c.rect(10, 22, 21, 22, C["fe1"]); c.rect(10, 26, 21, 26, C["fe1"])
+    c.rect(21, 20, 21, 28, C["w0"])
+    # 2 cọc + bạt hình phễu
+    for px in (4, 27):
+        c.rect(px, 3, px, 21, C["w1"])
+    for y in range(4, 15):
+        k = (y - 4) / 10
+        x0 = round(5 + k * 7); x1 = round(26 - k * 7)
+        for x in range(x0, x1 + 1):
+            col = C["can2"] if x < 16 else C["can1"]
+            if y == 4:
+                col = C["can1"]
+            if (y - 4) % 4 == 3:
+                col = C["seam"]
+            c.set(x, y, col)
+    for y in range(15, 17):
+        c.set(15, y, C["wat1"]); c.set(16, y, C["wat0"])   # nước nhỏ xuống thùng
+    return c.image()
+
+
+def tank():
+    c = Cv()
+    # miệng bể (mặt trên): vành gỗ quanh mặt nước
+    c.rect(5, 10, 26, 10, C["w3"])
+    c.rect(5, 11, 5, 15, C["w3"]); c.rect(26, 11, 26, 15, C["w2"])
+    c.rect(6, 11, 25, 15, C["wat1"])
+    c.rect(6, 11, 25, 11, C["wat0"])                  # bóng vành trên mặt nước
+    for (x, y) in ((9, 13), (10, 13), (18, 14), (19, 14), (20, 14)):
+        c.set(x, y, C["can2"])                        # lấp lánh
+    c.rect(5, 16, 26, 16, C["w3"])
+    # thân bể (mặt trước): ván dọc + 3 đai sắt
+    c.rect(5, 17, 26, 28, C["w2"])
+    for x in (8, 12, 16, 20, 24):
+        c.rect(x, 17, x, 28, C["w1"])
+    for y in (18, 22, 26):
+        c.rect(5, y, 26, y, C["fe1"])
+        c.rect(5, y + 1, 26, y + 1, C["fe0"]) if y == 26 else None
+    c.rect(26, 17, 26, 28, C["w0"])
+    c.rect(5, 28, 26, 28, C["w1"])
+    # gáo múc treo bên phải
+    c.rect(27, 12, 27, 19, C["w1"])
+    c.rect(26, 19, 28, 21, C["w3"]); c.set(27, 20, C["wat1"])
+    return c.image()
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    items = {"tent": tent(), "chest": chest(), "firepit": firepit(), "catcher": catcher(), "tank": tank()}
+    for n, im in items.items():
+        im.save(OUT / f"{n}.png")
+    # cảnh: dùng ô bè + nước đã vẽ ở art_raft.py
+    tiles = ROOT / "Game/Assets/Art/Tiles"
+    W_, H_ = 8, 5
+    sc = Image.new("RGBA", (W_ * T, H_ * T))
+    for x in range(W_):
+        for y in range(H_):
+            sc.alpha_composite(Image.open(tiles / f"water_{(x * 7 + y * 3) % 3}.png"), (x * T, y * T))
+    cells = {(x, y) for x in range(1, 7) for y in range(1, 4)}
+    for (x, y) in sorted(cells, key=lambda q: q[1]):
+        sc.alpha_composite(Image.open(tiles / f"raft_{(x + y) % 2}.png"), (x * T, y * T))
+        if (x, y + 1) not in cells:
+            sc.alpha_composite(Image.open(tiles / "raft_front.png"), (x * T, y * T))
+        if (x - 1, y) not in cells:
+            sc.alpha_composite(Image.open(tiles / "raft_capL.png"), (x * T, y * T))
+        if (x + 1, y) not in cells:
+            sc.alpha_composite(Image.open(tiles / "raft_capR.png"), (x * T, y * T))
+    for n, (x, y) in (("tent", (1, 1)), ("catcher", (2, 1)), ("tank", (3, 1)), ("chest", (5, 1)), ("firepit", (4, 2))):
+        sc.alpha_composite(items[n], (x * T, y * T))
+    units = ROOT / "Game/Assets/Art/Units"
+    for n, f, p in (("crew_a", "idle", (3 * T + 8, 2 * T + 4)), ("crew_b", "work", (4 * T + 26, 2 * T + 10)), ("crew_c", "walk1", (2 * T + 10, 3 * T + 2))):
+        sc.alpha_composite(Image.open(units / f"{n}_{f}.png"), p)
+    sc.resize((sc.width * 3, sc.height * 3), Image.NEAREST).save(ROOT / "Art/preview/build_scene.png")
+    sheet = Image.new("RGBA", (len(items) * 36 * 6, 36 * 6), (90, 60, 36, 255))
+    for i, im in enumerate(items.values()):
+        sheet.alpha_composite(im.resize((T * 6, T * 6), Image.NEAREST), (i * 36 * 6 + 12, 12))
+    sheet.save(ROOT / "Art/preview/build_items.png")
+    print("  xong")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,20 @@
+# Dấu ngoặc 4 góc quanh thứ đang chọn (người; công trình thì phóng x2).
+palette:
+K = #1b1a24
+Y = #f0d040
+.KKKK......KKKK.
+KYYYK......KYYYK
+KYKK........KKYK
+KYK..........KYK
+.K............K.
+................
+................
+................
+................
+................
+................
+.K............K.
+KYK..........KYK
+KYKK........KKYK
+KYYYK......KYYYK
+.KKKK......KKKK.

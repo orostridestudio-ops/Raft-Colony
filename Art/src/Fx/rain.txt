@@ -1,0 +1,8 @@
+# Một hạt mưa (vệt chéo), game rải nhiều hạt trên màn hình khi trời mưa.
+palette:
+W = #d8ecff
+w = #9cc4ec
+...W
+..Ww
+..w.
+.w..

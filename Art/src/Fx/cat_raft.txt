@@ -1,0 +1,23 @@
+# Icon danh mục Bè: 3 khúc gỗ buộc dây.
+palette:
+K = #1b1a24
+L = #d0a060
+M = #a87840
+D = #7a5428
+R = #e8d8a8
+................
+................
+...KKKKKKKKKK...
+..KLLLRLLLRLLK..
+..KMMMRMMMRMMK..
+..KDDDRDDDRDDK..
+..KKKKKKKKKKKK..
+..KLLLRLLLRLLK..
+..KMMMRMMMRMMK..
+..KDDDRDDDRDDK..
+..KKKKKKKKKKKK..
+..KLLLRLLLRLLK..
+..KMMMRMMMRMMK..
+..KDDDRDDDRDDK..
+...KKKKKKKKKK...
+................

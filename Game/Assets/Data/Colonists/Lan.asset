@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a557175d2de673b43b8544f4f4d8341e, type: 3}
+  m_Name: Lan
+  m_EditorClassIdentifier: Assembly-CSharp::Raft.ColonistDef
+  displayName: Lan
+  idle: {fileID: 21300000, guid: 81757d4a01465184a9a5e92a99ea09c3, type: 3}
+  walk1: {fileID: 21300000, guid: 7ee26b4c5eacbeb48984ca22a3186afe, type: 3}
+  walk2: {fileID: 21300000, guid: 430e2e3c019e97d49bffa6f3d8cb4285, type: 3}
+  work: {fileID: 21300000, guid: 5e4d9c0efdd876c4b953908cd3a67fcb, type: 3}
+  swim1: {fileID: 21300000, guid: 3b0bc6d6679e0e24a9143766446059ed, type: 3}
+  swim2: {fileID: 21300000, guid: 5138d9afabc0108459a7013bbfc61b21, type: 3}
+  sit: {fileID: 21300000, guid: 09e96d90553e5a94faf791d294996e0c, type: 3}
+  strengths: 0000000002000000
+  weaknesses: 03000000
+  traits:
+  - {fileID: 11400000, guid: cc24c6e3c8b961a4684c13e48e5244fa, type: 2}

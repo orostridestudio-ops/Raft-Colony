@@ -1,0 +1,44 @@
+# Unity: thư mục sinh ra khi mở dự án / build
+/Game/[Ll]ibrary/
+/Game/[Tt]emp/
+/Game/[Oo]bj/
+/Game/[Ll]ogs/
+/Game/[Uu]ser[Ss]ettings/
+/Game/[Mm]emoryCaptures/
+/Game/[Rr]ecordings/
+/Game/[Bb]uild/
+/Game/[Bb]uilds/
+
+# Bản build chơi thử (dựng lại bằng menu Raft → Build Windows)
+/Build/
+
+# IDE / file dự án C# sinh tự động
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity crash / log
+sysinfo.txt
+*.apk
+*.aab
+crashlytics-build.properties
+
+# Python
+__pycache__/
+*.pyc
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+desktop.ini
