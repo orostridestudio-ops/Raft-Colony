@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Raft.ItemDef
   displayName: Water
   icon: {fileID: 21300000, guid: bf2741ce7076b4a408a4f781cd698cd3, type: 3}
+  carrySprite: {fileID: 21300000, guid: 07941b446d24bb84da5853281e103a25, type: 3}
   food: 0
   healthRisk: 0
   moodBonus: 0

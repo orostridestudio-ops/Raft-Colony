@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Raft.ItemDef
   displayName: Stone
   icon: {fileID: 21300000, guid: 285f1364d93ec844c89192c3852a501a, type: 3}
+  carrySprite: {fileID: 21300000, guid: 7d5234af5b57683489e442de96347f00, type: 3}
   food: 0
   healthRisk: 0
   moodBonus: 0

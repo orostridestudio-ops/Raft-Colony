@@ -1,0 +1,14 @@
+# Gỗ lúc cầm trên tay (8x8, hiện 1:1): 2 khúc gỗ chồng, đầu gỗ sáng.
+palette:
+K = #1b1a24
+B = #8e5c30
+b = #b07a44
+R = #e0c08a
+........
+.KKKKKK.
+KRbbbBRK
+KKKKKKKK
+KRbbbBRK
+.KKKKKK.
+........
+........

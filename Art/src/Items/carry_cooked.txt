@@ -1,0 +1,14 @@
+# Cá nướng lúc cầm (8x8).
+palette:
+K = #1b1a24
+C = #b8642c
+c = #e09048
+D = #7a3c1c
+........
+........
+.KKKK.KK
+KcccCKCK
+KCDCDCCK
+.KKKK.KK
+........
+........

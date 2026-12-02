@@ -236,10 +236,16 @@ namespace Raft.EditorTools
         {
             string p = Data + "/Items/" + file + ".asset";
             var it = Load<ItemDef>(p);
-            if (it != null) return it;
+            var carry = Spr(art.Replace("Items/", "Items/carry_"));        // Art/Items/carry_<tên>.png (8x8)
+            if (it != null)
+            {
+                if (it.carrySprite == null && carry != null) { it.carrySprite = carry; EditorUtility.SetDirty(it); }   // asset cũ: chỉ điền thêm
+                return it;
+            }
             it = ScriptableObject.CreateInstance<ItemDef>();
             it.displayName = display;
             it.icon = Spr(art);
+            it.carrySprite = carry;
             setup?.Invoke(it);
             AssetDatabase.CreateAsset(it, p);
             return it;

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Raft.ItemDef
   displayName: Raw fish
   icon: {fileID: 21300000, guid: 6628b5bc10dc20442b5e53b56eb3d9c1, type: 3}
+  carrySprite: {fileID: 21300000, guid: 2bc42ae693538384995732f12e838ffe, type: 3}
   food: 25
   healthRisk: 4
   moodBonus: 0

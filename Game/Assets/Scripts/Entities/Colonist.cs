@@ -626,7 +626,12 @@ namespace Raft
             carryItem = n > 0 ? item : null;
             carryCount = n;
             carryIcon.enabled = n > 0;
-            if (n > 0) carryIcon.sprite = item.icon;
+            if (n > 0)
+            {
+                // hình cầm tay 8x8 hiện đúng 1:1; không có thì thu nhỏ icon (sẽ mất bớt pixel)
+                carryIcon.sprite = item.carrySprite != null ? item.carrySprite : item.icon;
+                carryIcon.transform.localScale = Vector3.one * (item.carrySprite != null ? 1f : 0.6f);
+            }
         }
 
         void DropCarry()
@@ -976,7 +981,7 @@ namespace Raft
             carryIcon.sortingOrder = order + 1;
             if (!talking && bubble != null) bubble.enabled = false;
             if (bubble != null) bubble.sortingOrder = order + 2;
-            carryIcon.transform.localPosition = new Vector3(0, inWater ? 0.2f : 0.36f, 0);   // bơi: đồ đội trên đầu
+            carryIcon.transform.localPosition = new Vector3(0, inWater ? 0.17f : 0.25f, 0);  // sát đỉnh đầu; bơi: đội trên đầu
         }
     }
 }

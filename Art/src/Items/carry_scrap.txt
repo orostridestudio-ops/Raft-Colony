@@ -1,0 +1,14 @@
+# Sắt vụn lúc cầm (8x8): tấm kim loại gỉ.
+palette:
+K = #1b1a24
+M = #8a8a96
+m = #b0b0bc
+O = #b8642c
+........
+.KKKKK..
+KmmmmMK.
+KmMOMMKK
+KMMMOMMK
+.KKKKKKK
+........
+........

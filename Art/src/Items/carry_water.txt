@@ -1,0 +1,15 @@
+# Nước lúc bưng (8x8): xô gỗ đầy nước.
+palette:
+K = #1b1a24
+W = #3a80c4
+w = #7cb8e8
+B = #8e5c30
+b = #b07a44
+........
+.KKKKKK.
+KwwWWWWK
+KbBbBbBK
+.KbBbBK.
+.KKKKKK.
+........
+........
