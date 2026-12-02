@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace Raft
 {
-    // Đồ trôi qua bè. Bấm vào để đánh dấu, thuyền viên bơi ra lấy rồi cất vào rương (GDD 7.1).
+    // Đồ trôi theo dòng nước qua bè. Bấm vào để đánh dấu, thuyền viên bơi ra lấy rồi cất vào rương (GDD 7.1).
+    // Chìm một phần (hình float_ của đồ vật), nhấp nhô 1px; gặp bè / đảo thì dạt sang bên trôi vòng qua, không chui gầm.
     public class Flotsam : MonoBehaviour
     {
         public ItemDef item;
@@ -11,15 +12,15 @@ namespace Raft
         public Colonist reservedBy;
         public SpriteRenderer icon;
         public SpriteRenderer ripple;
-        [Tooltip("Lúc tối nhất đồ trôi còn sáng bao nhiêu (không chìm vào nước đêm)")] [Range(0, 1)] public float nightBrightness = 0.75f;
         public SpriteRenderer markIcon;
 
         float speed, bob;
+        int dodge;                 // đang dạt lên (+1) / xuống (-1) để vòng qua vật cản, 0 = trôi thẳng
 
         public void Init(ItemDef it, int n, float spd)
         {
             item = it; count = n; speed = spd;
-            icon.sprite = it.icon;
+            icon.sprite = it.floatSprite != null ? it.floatSprite : it.icon;
             bob = Random.value * 6f;
             SetMarked(false);
         }
@@ -37,15 +38,50 @@ namespace Raft
 
         void Update()
         {
-            transform.position += Vector3.right * speed * Time.deltaTime;
-            bob += Time.deltaTime * 2f;
-            icon.transform.localPosition = new Vector3(0, Mathf.Sin(bob) * 0.06f, 0);
-            // tối theo trời nhưng không quá nightBrightness, để ban đêm vẫn thấy rõ đồ cần vớt
-            var sun = GameManager.I != null ? GameManager.I.sun : null;
-            float k = sun != null ? Mathf.Lerp(nightBrightness, 1f, Mathf.InverseLerp(0.5f, 1f, sun.intensity)) : 1f;
-            var col = new Color(k, k, k, 1f);
-            icon.color = col;
-            if (ripple != null) ripple.color = col;
+            float dt = Time.deltaTime;
+            var p = transform.position;
+            if (!Blocked(p))
+            {
+                p.x += speed * dt;
+                dodge = 0;
+            }
+            else
+            {
+                if (dodge == 0) dodge = DodgeDir(p);
+                p.y += dodge * speed * 1.3f * dt;     // dạt dọc theo mép bè / đảo tới chỗ trống rồi trôi tiếp
+            }
+            transform.position = p;
+            bob += dt * 2f;
+            icon.transform.localPosition = new Vector3(0, Mathf.Round(Mathf.Sin(bob)) / 32f, 0);   // nhấp nhô đúng 1 pixel
+        }
+
+        // Phía trước (trong dòng chảy) có bè / đảo không, xét cả mép trên và dưới của món đồ.
+        static bool Blocked(Vector3 p)
+        {
+            var W = World.I;
+            if (W == null) return false;
+            for (int k = -1; k <= 1; k += 2)
+            {
+                var c = World.Cell(p + new Vector3(0.4f, k * 0.22f, 0f));
+                if (W.IsRaft(c) || W.IsIsland(c)) return true;
+            }
+            return false;
+        }
+
+        // Dạt về phía gần chỗ trống hơn trong cột vật cản phía trước.
+        static int DodgeDir(Vector3 p)
+        {
+            var W = World.I;
+            var ahead = World.Cell(p + new Vector3(0.4f, 0f, 0f));
+            for (int d = 1; d < 64; d++)
+            {
+                bool upFree = !W.IsRaft(ahead + new Vector2Int(0, d)) && !W.IsIsland(ahead + new Vector2Int(0, d));
+                bool downFree = !W.IsRaft(ahead - new Vector2Int(0, d)) && !W.IsIsland(ahead - new Vector2Int(0, d));
+                if (upFree && !downFree) return 1;
+                if (downFree && !upFree) return -1;
+                if (upFree && downFree) return p.y >= ahead.y ? 1 : -1;
+            }
+            return 1;
         }
     }
 }

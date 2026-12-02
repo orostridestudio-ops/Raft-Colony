@@ -237,15 +237,19 @@ namespace Raft.EditorTools
             string p = Data + "/Items/" + file + ".asset";
             var it = Load<ItemDef>(p);
             var carry = Spr(art.Replace("Items/", "Items/carry_"));        // Art/Items/carry_<tên>.png (8x8)
+            var floating = Spr(art.Replace("Items/", "Items/float_"));     // Art/Items/float_<tên>.png (chìm một phần)
             if (it != null)
             {
-                if (it.carrySprite == null && carry != null) { it.carrySprite = carry; EditorUtility.SetDirty(it); }   // asset cũ: chỉ điền thêm
+                // asset cũ: chỉ điền thêm
+                if (it.carrySprite == null && carry != null) { it.carrySprite = carry; EditorUtility.SetDirty(it); }
+                if (it.floatSprite == null && floating != null) { it.floatSprite = floating; EditorUtility.SetDirty(it); }
                 return it;
             }
             it = ScriptableObject.CreateInstance<ItemDef>();
             it.displayName = display;
             it.icon = Spr(art);
             it.carrySprite = carry;
+            it.floatSprite = floating;
             setup?.Invoke(it);
             AssetDatabase.CreateAsset(it, p);
             return it;
@@ -389,9 +393,8 @@ namespace Raft.EditorTools
             {
                 var g = new GameObject("Flotsam");
                 var f = g.AddComponent<Flotsam>();
-                // đồ trôi cần nhìn rõ để đánh dấu: không theo ánh sáng 2D, Flotsam tự tối đi một chút lúc đêm
-                f.ripple = Unlit(MakeSR(g.transform, "Ripple", Spr("Fx/ripple"), Layers.Flotsam - 1, Vector3.zero));
-                f.icon = Unlit(MakeSR(g.transform, "Icon", Spr("Items/wood"), Layers.Flotsam, Vector3.zero));
+                f.ripple = MakeSR(g.transform, "Ripple", Spr("Fx/ripple"), Layers.Flotsam - 1, Vector3.zero);
+                f.icon = MakeSR(g.transform, "Icon", Spr("Items/float_wood"), Layers.Flotsam, Vector3.zero);
                 f.markIcon = Unlit(MakeSR(g.transform, "Mark", Spr("Fx/mark"), Layers.Flotsam + 1, new Vector3(0.08f, 0.32f, 0)));
                 return g;
             });

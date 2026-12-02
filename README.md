@@ -43,6 +43,7 @@ Luật chính: trời chiều thì đội lên bờ tự rút về bè; ai còn 
   - `python Tools/art_build.py` — lều, rương, bếp lửa, chỗ hứng nước, bể nước
   - `python Tools/art_island.py` — cỏ, cát, mép đảo, cây dừa, tảng đá, khói độc
   - `python Tools/render_sprites.py` — đồ vật và dấu hiệu nhỏ vẽ dạng chữ trong `Art/src`
+  - `python Tools/art_float.py` — (chạy sau render_sprites) hình đồ trôi chìm một phần `float_<tên>.png`
   Ảnh xem trước ở `Art/preview`. Mép bè / mép đảo được game tự ghép theo ô xung quanh.
 - **Dựng lại asset / scene:** menu Unity **Raft → Build Prototype Assets** (hoặc `-batchmode -executeMethod Raft.EditorTools.ProjectSetup.Build`). Thứ gì đã có thì giữ nguyên; muốn dựng lại thứ nào thì xoá asset đó trước.
 

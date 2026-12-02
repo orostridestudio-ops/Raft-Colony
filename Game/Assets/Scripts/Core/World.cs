@@ -69,8 +69,28 @@ namespace Raft
                 for (int y = waterArea.yMin; y < waterArea.yMax; y++)
                     cells.Add(new Vector3Int(x, y, 0));
             var tiles = new TileBase[cells.Count];
-            for (int i = 0; i < tiles.Length; i++) tiles[i] = Pick(waterTiles, new Vector2Int(cells[i].x, cells[i].y));
+            for (int i = 0; i < tiles.Length; i++) tiles[i] = waterTiles[WaterVariant(cells[i].x, cells[i].y)];
             waterMap.SetTiles(cells.ToArray(), tiles);
+            waterBase = waterMap.transform.localPosition;
+        }
+
+        // Biến thể ô nước lặp lại mỗi FlowPeriod ô theo chiều ngang (lệch theo hàng cho khỏi thành sọc).
+        const int FlowPeriod = 3;
+        int WaterVariant(int x, int y)
+        {
+            int k = (x + Hash(new Vector2Int(0, y))) % FlowPeriod;
+            return (k + FlowPeriod) % FlowPeriod % waterTiles.Length;
+        }
+
+        Vector3 waterBase;
+        float flowOffset;
+
+        // Dòng nước trôi qua bè cùng chiều, cùng tốc độ với đồ trôi: bè trông như đang trôi giữa dòng.
+        void Update()
+        {
+            if (waterMap == null || GameManager.I == null) return;
+            flowOffset = (flowOffset + GameManager.I.config.flotsamSpeed * Time.deltaTime) % FlowPeriod;
+            waterMap.transform.localPosition = waterBase + new Vector3(flowOffset, 0f, 0f);
         }
 
         public static Vector2Int Cell(Vector3 world) { return new Vector2Int(Mathf.RoundToInt(world.x), Mathf.RoundToInt(world.y)); }

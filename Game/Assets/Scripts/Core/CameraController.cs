@@ -8,8 +8,8 @@ namespace Raft
     {
         public float panSpeed = 10f;
         [Tooltip("Các mức độ phân giải gốc (rộng); cao = rộng * 9/16")]
-        public int[] zoomWidths = { 320, 480, 640, 960 };
-        public int zoomIndex = 1;
+        public int[] zoomWidths = { 240, 320, 400, 480 };
+        public int zoomIndex = 3;
 
         PixelPerfectCamera ppc;
         Camera cam;
